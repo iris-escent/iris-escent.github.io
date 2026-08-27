@@ -1,0 +1,28 @@
+---
+import { type CollectionEntry, render } from 'astro:content'
+
+import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
+import PostLayout from '@/layouts/BlogPost.astro'
+
+export const prerender = true
+
+export async function getStaticPaths() {
+  const notes = sortMDByDate(await getBlogCollection('notes')) as CollectionEntry<'notes'>[]
+  return notes.map((post) => ({
+    params: { id: post.id },
+    props: { post, posts: notes }
+  }))
+}
+
+type Props = {
+  post: CollectionEntry<'notes'>
+  posts: CollectionEntry<'notes'>[]
+}
+
+const { post, posts } = Astro.props
+const { Content, headings, remarkPluginFrontmatter } = await render(post)
+---
+
+<PostLayout {post} {posts} {headings} {remarkPluginFrontmatter}>
+  <Content />
+</PostLayout>

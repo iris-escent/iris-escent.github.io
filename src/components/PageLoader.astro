@@ -1,0 +1,295 @@
+---
+interface Props {
+  title?: string
+  subtitle?: string
+}
+
+const { title = "Iridescent's blog", subtitle = '正在载入星尘...' } = Astro.props
+---
+
+<script is:inline>
+  try {
+    if (sessionStorage.getItem('iridescent-page-loader-seen') === 'true') {
+      document.documentElement.classList.add('has-seen-page-loader')
+    }
+  } catch {}
+</script>
+
+<div class='page-loader' data-page-loader role='status' aria-live='polite'>
+  <canvas class='page-loader__canvas' data-page-loader-canvas></canvas>
+  <div class='page-loader__vignette'></div>
+  <div class='page-loader__content'>
+    <p class='page-loader__title'>{title}</p>
+    <p class='page-loader__subtitle'>{subtitle}</p>
+  </div>
+</div>
+
+<script>
+  const loader = document.querySelector<HTMLElement>('[data-page-loader]')
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-page-loader-canvas]')
+  const context = canvas?.getContext('2d')
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const start = performance.now()
+  const minVisibleTime = 520
+  const loaderSeen = (() => {
+    try {
+      return sessionStorage.getItem('iridescent-page-loader-seen') === 'true'
+    } catch {
+      return false
+    }
+  })()
+
+  if (loaderSeen) {
+    loader?.remove()
+  } else if (loader && canvas && context) {
+    const pointer = {
+      x: 0,
+      y: 0,
+      active: false
+    }
+    let width = 0
+    let height = 0
+    let frame = 0
+    let animation = 0
+    let stars: {
+      x: number
+      y: number
+      radius: number
+      alpha: number
+      twinkle: number
+      speed: number
+      vx: number
+      vy: number
+    }[] = []
+
+    const createStars = () => {
+      const area = Math.max(width * height, 1)
+      const count = Math.min(Math.max(Math.round(area / 11500), 80), 190)
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: Math.random() * 1.35 + 0.35,
+        alpha: Math.random() * 0.72 + 0.18,
+        twinkle: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.16 + 0.035,
+        vx: 0,
+        vy: 0
+      }))
+    }
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      width = window.innerWidth
+      height = window.innerHeight
+      canvas.width = Math.floor(width * dpr)
+      canvas.height = Math.floor(height * dpr)
+      canvas.style.width = `${width}px`
+      canvas.style.height = `${height}px`
+      context.setTransform(dpr, 0, 0, dpr, 0, 0)
+      createStars()
+    }
+
+    const updatePointer = (event: PointerEvent) => {
+      if (reduceMotion || event.pointerType === 'touch') return
+      pointer.x = event.clientX
+      pointer.y = event.clientY
+      pointer.active = true
+    }
+
+    const resetPointer = () => {
+      pointer.active = false
+    }
+
+    const draw = () => {
+      context.clearRect(0, 0, width, height)
+      context.fillStyle = '#020202'
+      context.fillRect(0, 0, width, height)
+
+      for (const star of stars) {
+        const glow = reduceMotion ? star.alpha : star.alpha + Math.sin(frame * 0.018 + star.twinkle) * 0.22
+        const alpha = Math.max(0.12, Math.min(glow, 1))
+
+        context.beginPath()
+        context.arc(star.x, star.y, star.radius, 0, Math.PI * 2)
+        context.fillStyle = `rgba(255,255,255,${alpha})`
+        context.shadowBlur = star.radius > 1.2 ? 8 : 3
+        context.shadowColor = `rgba(255,255,255,${alpha})`
+        context.fill()
+
+        if (!reduceMotion) {
+          if (pointer.active) {
+            const dx = star.x - pointer.x
+            const dy = star.y - pointer.y
+            const distance = Math.hypot(dx, dy)
+            const influenceRadius = 150
+
+            if (distance > 0 && distance < influenceRadius) {
+              const force = (influenceRadius - distance) / influenceRadius
+              star.vx += (dx / distance) * force * 0.32
+              star.vy += (dy / distance) * force * 0.32
+            }
+          }
+
+          star.vx *= 0.92
+          star.vy *= 0.92
+          star.x += star.vx
+          star.y += star.vy
+          star.y += star.speed
+          star.x += Math.sin(frame * 0.004 + star.twinkle) * 0.018
+
+          if (star.y > height + 8) {
+            star.y = -8
+            star.x = Math.random() * width
+          }
+          if (star.y < -8) {
+            star.y = height + 8
+            star.x = Math.random() * width
+          }
+          if (star.x < -8) {
+            star.x = width + 8
+          }
+          if (star.x > width + 8) {
+            star.x = -8
+          }
+        }
+      }
+
+      context.shadowBlur = 0
+      if (!reduceMotion && !loader.classList.contains('is-hidden')) {
+        frame += 1
+        animation = requestAnimationFrame(draw)
+      }
+    }
+
+    const hide = () => {
+      const elapsed = performance.now() - start
+      const delay = Math.max(minVisibleTime - elapsed, 0)
+
+      window.setTimeout(() => {
+        try {
+          sessionStorage.setItem('iridescent-page-loader-seen', 'true')
+          document.documentElement.classList.add('has-seen-page-loader')
+        } catch {}
+        loader.classList.add('is-hidden')
+        loader.setAttribute('aria-hidden', 'true')
+        if (animation) cancelAnimationFrame(animation)
+      }, delay)
+    }
+
+    resize()
+    draw()
+    window.addEventListener('resize', resize, { passive: true })
+    window.addEventListener('pointermove', updatePointer, { passive: true })
+    window.addEventListener('pointerleave', resetPointer, { passive: true })
+    window.addEventListener('blur', resetPointer)
+
+    if (document.readyState === 'complete') {
+      hide()
+    } else {
+      window.addEventListener('load', hide, { once: true })
+    }
+
+    window.setTimeout(hide, 3200)
+  }
+</script>
+
+<style>
+  .page-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    overflow: hidden;
+    background: #020202;
+    color: white;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 560ms ease,
+      visibility 560ms ease;
+  }
+
+  .page-loader.is-hidden {
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  :global(.has-seen-page-loader) .page-loader {
+    display: none;
+  }
+
+  .page-loader__canvas,
+  .page-loader__vignette {
+    position: absolute;
+    inset: 0;
+  }
+
+  .page-loader__canvas {
+    z-index: 0;
+  }
+
+  .page-loader__vignette {
+    z-index: 1;
+    background:
+      radial-gradient(circle at 70% 26%, rgba(255, 255, 255, 0.08), transparent 26rem),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.7), transparent 72%),
+      linear-gradient(0deg, rgba(0, 0, 0, 0.72), transparent 42%);
+  }
+
+  .page-loader__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    min-height: 100dvh;
+    width: min(100%, 70rem);
+    margin-inline: auto;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 2rem;
+  }
+
+  .page-loader__title {
+    margin: 0;
+    font-size: 2.35rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: rgba(255, 255, 255, 0.94);
+  }
+
+  .page-loader__subtitle {
+    margin: 1.35rem 0 0;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.68);
+  }
+
+  @media (min-width: 640px) {
+    .page-loader__content {
+      padding-inline: 3.5rem;
+    }
+
+    .page-loader__title {
+      font-size: 3.25rem;
+    }
+
+    .page-loader__subtitle {
+      font-size: 1.15rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .page-loader__content {
+      padding-inline: 4.5rem;
+    }
+
+    .page-loader__title {
+      font-size: 4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-loader {
+      transition-duration: 120ms;
+    }
+  }
+</style>

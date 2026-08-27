@@ -2,22 +2,24 @@
 import type { GetStaticPaths, Page } from 'astro'
 import type { CollectionEntry } from 'astro:content'
 
-import { Paginator, PostPreview } from 'astro-pure/components/pages'
+import { Paginator } from 'astro-pure/components/pages'
 import { getBlogCollection, getUniqueTags, sortMDByDate } from 'astro-pure/server'
 import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
+import ContentPreview from '@/components/content/ContentPreview.astro'
 import config from '@/site-config'
 
 export const prerender = true
 
 export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
   const allPosts = await getBlogCollection()
-  const allPostsByDate = sortMDByDate(allPosts)
-  const uniqueTags = getUniqueTags(allPostsByDate)
+  const allNotes = await getBlogCollection('notes')
+  const allEntriesByDate = sortMDByDate([...allPosts, ...allNotes])
+  const uniqueTags = getUniqueTags(allEntriesByDate)
 
   return uniqueTags.flatMap((tag) => {
-    const filterPosts = allPostsByDate.filter((post) => post.data.tags.includes(tag))
-    return paginate(filterPosts, {
+    const filteredEntries = allEntriesByDate.filter((entry) => entry.data.tags.includes(tag))
+    return paginate(filteredEntries, {
       pageSize: config.content.blogPageSize,
       params: { tag }
     })
@@ -25,7 +27,7 @@ export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
 }
 
 interface Props {
-  page: Page<CollectionEntry<'blog'>>
+  page: Page<CollectionEntry<'blog'> | CollectionEntry<'notes'>>
 }
 
 const { page } = Astro.props
@@ -62,9 +64,9 @@ const paginationProps = {
       </h1>
     </div>
 
-    <section id='content' class='animate' aria-label='Blog post list'>
+    <section id='content' class='animate' aria-label='Tagged entry list'>
       <ul class='flex flex-col gap-y-3 text-start'>
-        {page.data.map((post) => <PostPreview {post} detailed />)}
+        {page.data.map((post) => <ContentPreview {post} detailed />)}
       </ul>
       <Paginator {...paginationProps} />
     </section>

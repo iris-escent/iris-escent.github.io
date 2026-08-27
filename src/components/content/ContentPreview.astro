@@ -1,0 +1,104 @@
+---
+import { type CollectionEntry, render } from 'astro:content'
+
+import { Button, FormattedDate, Icon } from 'astro-pure/user'
+import { cn } from 'astro-pure/utils'
+
+type WritingEntry = CollectionEntry<'blog'> | CollectionEntry<'notes'>
+
+interface Props {
+  post: WritingEntry
+  detailed?: boolean
+  class?: string
+}
+
+const { post, detailed = false, class: className } = Astro.props
+const { collection, data, id } = post
+const { remarkPluginFrontmatter } = await render(post)
+const postDate = data.updatedDate ?? data.publishDate
+const href = `/${collection}/${id}`
+const typeLabel = collection === 'blog' ? 'Blog' : 'Note'
+---
+
+<li class={cn('content-preview', className)}>
+  <a
+    class={cn(
+      'block w-full relative group rounded-2xl border bg-background transition-colors ease-in-out px-5 py-2.5 hover:bg-muted hover:text-primary',
+      detailed && 'max-sm:px-4 sm:py-5'
+    )}
+    href={href}
+    data-astro-prefetch
+  >
+    <div class={cn('relative flex flex-col gap-1', !detailed && 'sm:flex-row sm:items-center')}>
+      <div class='flex min-w-[95px] items-center gap-2 text-xs text-muted-foreground'>
+        <FormattedDate date={postDate} />
+        <span class='rounded-full bg-muted px-2 py-0.5'>{typeLabel}</span>
+      </div>
+
+      <div class='flex flex-grow justify-between gap-4'>
+        <div class={detailed && 'font-medium'}>
+          {data.draft && <span class='text-red-500'>(Draft) </span>}
+          {data.title}
+        </div>
+        <svg
+          xmlns='http://www.w3.org/2000/svg'
+          width='16'
+          height='16'
+          viewBox='0 0 24 24'
+          fill='none'
+          stroke-width='2.5'
+          stroke-linecap='round'
+          stroke-linejoin='round'
+          class='my-1 shrink-0 stroke-muted-foreground group-hover:stroke-primary'
+        >
+          <line
+            x1='5'
+            y1='12'
+            x2='19'
+            y2='12'
+            class='translate-x-4 scale-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100'
+          />
+          <polyline
+            points='12 5 19 12 12 19'
+            class='translate-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1'
+          />
+        </svg>
+      </div>
+
+      {
+        detailed && (
+          <>
+            {data.description && (
+              <p class='line-clamp-2 text-sm text-muted-foreground sm:line-clamp-3'>
+                {data.description}
+              </p>
+            )}
+            <div class='flex items-center gap-2 py-2 text-sm italic leading-4 text-muted-foreground'>
+              <span class='flex items-center gap-1'>
+                <Icon name='time' class='size-4' />
+                {remarkPluginFrontmatter.minutesRead}
+              </span>
+              {data.language && (
+                <span class='flex items-center gap-1'>
+                  <Icon name='earth' class='size-4' />
+                  {data.language}
+                </span>
+              )}
+            </div>
+            {data.tags.length > 0 && (
+              <object title='Tags' aria-label='Tags' aria-labelledby='Tags'>
+                <ul class='mt-1 flex gap-2'>
+                  {data.tags.map((tag: string) => (
+                    <li>
+                      <Button as='a' title={tag} href={`/tags/${tag}`} variant='pill' />
+                    </li>
+                  ))}
+                </ul>
+              </object>
+            )}
+          </>
+        )
+      }
+    </div>
+  </a>
+</li>

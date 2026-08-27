@@ -2,6 +2,7 @@
 import { Footer, Header, ThemeProvider } from 'astro-pure/components/basic'
 import type { SiteMeta } from 'astro-pure/types'
 import BaseHead from '@/components/BaseHead.astro'
+import PageLoader from '@/components/PageLoader.astro'
 import config from '@/site-config'
 
 // Import the global.css file here so that it is included on
@@ -12,11 +13,13 @@ import '@/assets/styles/app.css'
 interface Props {
   meta: SiteMeta
   highlightColor?: string
+  showLoader?: boolean
 }
 
 const {
   meta: { articleDate, description = config.description, ogImage, title },
   highlightColor,
+  showLoader = false,
   ...props
 } = Astro.props
 ---
@@ -28,6 +31,7 @@ const {
   </head>
 
   <body class='flex justify-center bg-background text-foreground' {...props}>
+    {showLoader && <PageLoader />}
     {
       highlightColor && (
         <div

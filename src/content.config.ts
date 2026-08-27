@@ -8,36 +8,45 @@ function removeDupsAndLowerCase(array: string[]) {
   return Array.from(distinctItems)
 }
 
+const writingSchema = ({ image }: { image: () => z.ZodTypeAny }) =>
+  z.object({
+    // Required
+    title: z.string().max(60),
+    description: z.string().max(160).optional(),
+    publishDate: z.coerce.date(),
+    // Optional
+    updatedDate: z.coerce.date().optional(),
+    heroImage: z
+      .object({
+        src: image(),
+        alt: z.string().optional(),
+        inferSize: z.boolean().optional(),
+        width: z.number().optional(),
+        height: z.number().optional(),
+
+        color: z.string().optional()
+      })
+      .optional(),
+    tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
+    language: z.string().optional(),
+    draft: z.boolean().default(false),
+    // Special fields
+    comment: z.boolean().default(true)
+  })
+
 // Define blog collection
 const blog = defineCollection({
   // Load Markdown and MDX files in the `src/content/blog/` directory.
   loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
   // Required
-  schema: ({ image }) =>
-    z.object({
-      // Required
-      title: z.string().max(60),
-      description: z.string().max(160).optional(),
-      publishDate: z.coerce.date(),
-      // Optional
-      updatedDate: z.coerce.date().optional(),
-      heroImage: z
-        .object({
-          src: image(),
-          alt: z.string().optional(),
-          inferSize: z.boolean().optional(),
-          width: z.number().optional(),
-          height: z.number().optional(),
+  schema: writingSchema
+})
 
-          color: z.string().optional()
-        })
-        .optional(),
-      tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
-      language: z.string().optional(),
-      draft: z.boolean().default(false),
-      // Special fields
-      comment: z.boolean().default(true)
-    })
+// Define notes collection
+const notes = defineCollection({
+  // Load Markdown and MDX files in the `src/content/notes/` directory.
+  loader: glob({ base: './src/content/notes', pattern: '**/*.{md,mdx}' }),
+  schema: writingSchema
 })
 
 // Define docs collection
@@ -56,4 +65,4 @@ const docs = defineCollection({
     })
 })
 
-export const collections = { blog, docs }
+export const collections = { blog, notes, docs }

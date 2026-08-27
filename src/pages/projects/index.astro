@@ -1,0 +1,19 @@
+---
+import PageLayout from '@/layouts/CommonPage.astro'
+import ProjectSection from '@/components/projects/ProjectSection.astro'
+
+const projects = [
+  {
+    name: "Iridescent's blog",
+    description: 'Personal Astro blog and notes archive.',
+    links: [
+      { type: 'site', href: '/' },
+      { type: 'github', href: 'https://github.com/iris-escent/iris-escent.github.io' }
+    ]
+  }
+]
+---
+
+<PageLayout title='Projects'>
+  <ProjectSection projects={projects} />
+</PageLayout>
