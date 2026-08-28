@@ -51,7 +51,7 @@ export const theme: ThemeUserConfig = {
       { title: 'Blog', link: '/blog' },
       { title: 'Notes', link: '/notes' },
       { title: 'Projects', link: '/projects' },
-      { title: 'Links', link: '/links' },
+      { title: 'Links', link: '/links' }
     ]
   },
 
@@ -61,11 +61,12 @@ export const theme: ThemeUserConfig = {
     year: `© ${new Date().getFullYear()}`,
     // year: `© 2026 - ${new Date().getFullYear()}`,
     links: [
-      // Registration link
+      // Moe ICP registration link
       {
-        title: 'Moe ICP 114514',
-        link: 'https://icp.gov.moe/?keyword=114514',
-        style: 'text-sm' // Uno/TW CSS class
+        title: '萌ICP备20260264号',
+        link: 'https://icp.gov.moe/?keyword=20260264',
+        pos: 1,
+        style: 'text-sm'
       },
       // Privacy Policy link
       {
@@ -77,7 +78,7 @@ export const theme: ThemeUserConfig = {
     /** Enable displaying a “Astro & Pure theme powered” link in your site’s footer. */
     credits: true,
     /** Optional details about the social media accounts for this site. */
-    social: { github: 'https://github.com/cworld1/astro-theme-pure' }
+    social: { github: 'https://github.com/iris-escent/iris-escent.github.io' }
   },
 
   // [Content]
