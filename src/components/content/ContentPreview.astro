@@ -1,5 +1,5 @@
 ---
-import { type CollectionEntry, render } from 'astro:content'
+import { render, type CollectionEntry } from 'astro:content'
 
 import { Button, FormattedDate, Icon } from 'astro-pure/user'
 import { cn } from 'astro-pure/utils'
@@ -36,7 +36,7 @@ const typeLabel = collection === 'blog' ? 'Blog' : 'Note'
       </div>
 
       <div class='flex flex-grow justify-between gap-4'>
-        <div class={detailed && 'font-medium'}>
+        <div class={cn(detailed && 'font-medium')}>
           {data.draft && <span class='text-red-500'>(Draft) </span>}
           {data.title}
         </div>
@@ -57,11 +57,11 @@ const typeLabel = collection === 'blog' ? 'Blog' : 'Note'
             x2='19'
             y2='12'
             class='translate-x-4 scale-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100'
-          />
+          ></line>
           <polyline
             points='12 5 19 12 12 19'
             class='translate-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1'
-          />
+          ></polyline>
         </svg>
       </div>
 
