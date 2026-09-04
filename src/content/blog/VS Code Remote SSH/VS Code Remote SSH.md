@@ -3,7 +3,7 @@ title: "VS Code Remote SSH 连接 WSL Ubuntu"
 publishDate: "2026-09-02"
 tags: ["环境配置"]
 heroImage: { src: "./images/image-750.png", alt: "Tailscale 设备列表截图", inferSize: true }
-draft: false
+draft: True
 ---
 
 > 目标：通过本地 VS Code 直接连接远程服务器中的 WSL Ubuntu 环境。
