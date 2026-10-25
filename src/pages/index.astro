@@ -1,13 +1,15 @@
 ---
+import type { CollectionEntry } from 'astro:content'
 import { Image } from 'astro:assets'
 
 import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
 import PageLayout from '@/layouts/BaseLayout.astro'
-import PostPreview from '@/components/post/PostPreview.astro'
+import PostTimeline from '@/components/home/PostTimeline.astro'
 import config from '@/site-config'
 
-const allPosts = sortMDByDate(await getBlogCollection()).filter((post) => !post.data.draft)
-const latestPosts = allPosts.slice(0, 4)
+const allPosts = sortMDByDate(await getBlogCollection()).filter(
+  (post): post is CollectionEntry<'blog'> => post.collection === 'blog' && !post.data.draft
+)
 const imagePath = config.logo.src
 const images = import.meta.glob<{ default: ImageMetadata }>(
   '/src/assets/*.{jpeg,jpg,png,gif,avif,webp}'
@@ -17,18 +19,20 @@ if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
 
 <PageLayout meta={{ title: 'Home' }} showLoader>
   <main class='home'>
-    <section class='home-intro animate' id='content-header' aria-label='About Iridescent'>
-      <div>
-        <h1>{config.author}</h1>
-        <p>Welcome to the gateway of a new world.</p>
+    <section class='home-hero animate' id='content-header' aria-label='About Iridescent'>
+      <div class='home-identity'>
+        <div class='home-introduction'>
+          <h1 class='home-name'>{config.author}</h1>
+          <p class='home-motto'>I am rooted, but I flow.</p>
+        </div>
+        <Image
+          src={images[imagePath]()}
+          alt={config.logo.alt || 'Iridescent avatar'}
+          class='home-avatar'
+          loading='eager'
+          fetchpriority='high'
+        />
       </div>
-      <Image
-        src={images[imagePath]()}
-        alt={config.logo.alt || 'Profile'}
-        class='home-avatar'
-        loading='eager'
-        fetchpriority='high'
-      />
     </section>
 
     <section class='home-posts animate' id='content' aria-labelledby='latest-writing'>
@@ -37,12 +41,8 @@ if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
         <a href='/blog'>All posts <span aria-hidden='true'>↗</span></a>
       </div>
       {
-        latestPosts.length > 0 ? (
-          <ul>
-            {latestPosts.map((post) => (
-              <PostPreview {post} simple />
-            ))}
-          </ul>
+        allPosts.length > 0 ? (
+          <PostTimeline posts={allPosts} />
         ) : (
           <p class='text-muted-foreground'>No posts yet.</p>
         )
@@ -52,49 +52,72 @@ if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
 </PageLayout>
 
 <style>
+  @font-face {
+    font-family: 'WindSong';
+    src: url('/fonts/windsong-regular.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Playwrite US Trad';
+    src: url('/fonts/playwrite-us-trad-variable.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 100 400;
+    font-display: swap;
+  }
   .home {
     width: min(100%, 55rem);
     margin-inline: auto;
-    padding: 2rem 0 3rem;
+    padding: 1.5rem 0 3rem;
   }
-  .home-intro {
+  .home-hero {
+    margin-bottom: 3rem;
+    padding: 3rem 0;
+    border-bottom: 1px solid #ffffff12;
+  }
+  .home-hero .home-motto {
+    margin: 1.5rem 0 0;
+    font-family: 'Playwrite US Trad', cursive;
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    font-weight: 100;
+    font-synthesis: none;
+    line-height: 2;
+    letter-spacing: 0;
+    color: #b0b4be;
+  }
+  .home-identity {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2rem;
-    padding-bottom: 3.5rem;
-    margin-bottom: 3rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    width: 100%;
+    gap: 1.5rem;
   }
-  h1 {
-    margin: 0 0 1.2rem;
-    font-size: clamp(2.6rem, 6vw, 4rem);
-    font-weight: 400;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
+  .home-introduction {
+    min-width: 0;
   }
-  .home-intro p {
+  .home-hero .home-name {
     margin: 0;
-    max-width: 27rem;
-    font-size: 1.05rem;
-    line-height: 1.8;
-    color: #aaaeb7;
+    font-family: 'WindSong', 'Segoe Script', cursive;
+    font-size: clamp(3.5rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
+    color: #e2e4e9;
   }
   .home-avatar {
     flex: 0 0 auto;
-    width: 6.5rem;
-    height: 6.5rem;
+    width: 7.5rem;
+    height: 7.5rem;
     object-fit: cover;
-    border: 1px solid #ffffff24;
-    border-radius: 50%;
-    padding: 0.25rem;
+    border-radius: 0.5rem;
   }
   .home-section-heading {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
   }
   .home-section-heading h2 {
     font-size: 1.3rem;
@@ -104,42 +127,29 @@ if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
     color: #a1a8b3;
     font-size: 0.9rem;
   }
-  .home-posts ul {
-    padding: 0;
-    list-style: none;
-  }
-  .home-posts :global(.post-preview) {
-    margin: 0;
-    padding: 1.35rem 0.5rem;
-    border: 0;
-    border-bottom: 1px solid #ffffff10;
-    border-radius: 0.3rem;
-    background: transparent;
-    backdrop-filter: none;
-  }
-  .home-posts :global(.post-preview strong) {
-    font-weight: 500;
-  }
   @media (max-width: 639px) {
     .home {
-      padding-top: 1rem;
+      padding-top: 0.75rem;
     }
-    .home-intro {
-      align-items: flex-start;
-      gap: 1rem;
-      padding-bottom: 2.5rem;
+    .home-hero {
+      padding-top: 2rem;
+      padding-bottom: 2rem;
       margin-bottom: 2rem;
     }
+    .home-hero .home-motto {
+      margin-top: 1rem;
+      font-size: 1rem;
+    }
+    .home-identity {
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .home-hero .home-name {
+      font-size: clamp(2.2rem, 11vw, 3.6rem);
+    }
     .home-avatar {
-      width: 4rem;
-      height: 4rem;
-      margin-top: 0.2rem;
-    }
-    h1 {
-      font-size: clamp(2.1rem, 8vw, 2.8rem);
-    }
-    .home-intro p {
-      font-size: 0.95rem;
+      width: 4.5rem;
+      height: 4.5rem;
     }
   }
 </style>
