@@ -1,0 +1,141 @@
+---
+import { Icon } from 'astro-pure/user'
+import config from '@/site-config'
+---
+
+<header class='site-header'>
+  <a class='site-brand' href='/' aria-label='Home'>{config.title}</a>
+  <nav class='site-navigation' id='site-navigation' aria-label='Main navigation'>
+    {
+      (config.header.menu ?? []).map((item) => (
+        <a
+          href={item.link}
+          aria-current={Astro.url.pathname.startsWith(item.link) ? 'page' : undefined}
+        >
+          {item.title}
+        </a>
+      ))
+    }
+    <a class='site-search' href='/search' aria-label='Search'
+      ><Icon name='search' class='size-5' /></a
+    >
+  </nav>
+  <button
+    class='site-menu-button'
+    aria-label='打开导航菜单'
+    aria-controls='site-navigation'
+    aria-expanded='false'
+  >
+    <Icon name='menu' class='size-5' />
+  </button>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header')
+  const button = header?.querySelector<HTMLButtonElement>('.site-menu-button')
+  const setOpen = (open: boolean) => {
+    header?.classList.toggle('is-open', open)
+    button?.setAttribute('aria-expanded', String(open))
+    button?.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单')
+  }
+  button?.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'))
+  document.addEventListener('click', (event) => {
+    if (event.target instanceof Node && !header?.contains(event.target)) setOpen(false)
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && header?.classList.contains('is-open')) {
+      setOpen(false)
+      button?.focus()
+    }
+  })
+  header
+    ?.querySelectorAll('nav a')
+    .forEach((link) => link.addEventListener('click', () => setOpen(false)))
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: max(1rem, env(safe-area-inset-top));
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.75rem;
+    margin: 1rem 0 3rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 1rem;
+    background: rgba(7, 9, 12, 0.82);
+    backdrop-filter: blur(18px);
+  }
+  .site-brand {
+    font-size: 1.1rem;
+    letter-spacing: -0.015em;
+  }
+  .site-navigation {
+    display: flex;
+    align-items: center;
+    gap: 1.7rem;
+    font-size: 0.95rem;
+    color: #b8bbc2;
+  }
+  .site-navigation a {
+    padding-block: 0.5rem;
+  }
+  .site-navigation a[aria-current='page'] {
+    color: #f2f3f5;
+  }
+  .site-menu-button {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.65rem;
+    background: transparent;
+    color: inherit;
+  }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid #afcdd4;
+    outline-offset: 5px;
+  }
+  @media (max-width: 639px) {
+    .site-header {
+      margin-bottom: 2.5rem;
+      padding: 0.45rem 0.7rem;
+    }
+    .site-brand {
+      font-size: 1rem;
+    }
+    .site-menu-button {
+      display: inline-flex;
+    }
+    .site-navigation {
+      display: none;
+      position: absolute;
+      top: calc(100% + 0.65rem);
+      inset-inline: 0;
+      padding: 0.75rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 0.9rem;
+      background: #111318;
+      gap: 0;
+      box-shadow: 0 16px 40px #0008;
+    }
+    .is-open .site-navigation {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .site-navigation a {
+      padding: 0.8rem 0.5rem;
+    }
+    .site-search {
+      display: flex;
+    }
+  }
+</style>

@@ -1,0 +1,87 @@
+/* Night shell and an independent light palette for reading surfaces. */
+html[data-site-theme='night'] {
+  color-scheme: dark;
+  --background: 220 18% 3%;
+  --foreground: 220 10% 93%;
+  --card: 220 14% 7%;
+  --card-foreground: 220 10% 93%;
+  --popover: 220 14% 8%;
+  --popover-foreground: 220 10% 93%;
+  --primary: 188 25% 76%;
+  --primary-foreground: 220 18% 6%;
+  --secondary: 220 12% 12%;
+  --secondary-foreground: 220 10% 88%;
+  --muted: 220 12% 10%;
+  --muted-foreground: 220 8% 68%;
+  --accent: 220 12% 13%;
+  --accent-foreground: 220 10% 93%;
+  --border: 220 10% 17%;
+  --input: 220 10% 17%;
+  --ring: 188 25% 76%;
+  --grid-color: rgba(220, 230, 245, 0.022);
+  --grid-size: 48px;
+}
+
+body {
+  isolation: isolate;
+}
+#main-container {
+  position: relative;
+  z-index: 1;
+}
+#main-container > footer {
+  margin-top: 5rem;
+}
+
+.reading-panel {
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 240 5% 1%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 3.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 3.9%;
+  --primary: 98 42% 44%;
+  --primary-foreground: 0 0% 92.5%;
+  --secondary: 240 4.8% 95.9%;
+  --secondary-foreground: 240 5.9% 10%;
+  --muted: 240 4.8% 95%;
+  --muted-foreground: 240 5% 10%;
+  --accent: 240 4.8% 95.9%;
+  --accent-foreground: 240 5.9% 10%;
+  --border: 240 5.9% 90%;
+  --input: 240 5.9% 90%;
+  --ring: 240 5.9% 10%;
+  --h3-color: 106 83% 28%;
+  --un-default-border-color: hsl(var(--border) / 1);
+  min-width: 0;
+  padding: clamp(1.25rem, 3.5vw, 3rem);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 1.1rem;
+  background: #fff;
+  color: hsl(var(--foreground));
+  box-shadow: 0 24px 80px #0005;
+}
+
+.reading-panel img {
+  max-width: 100%;
+}
+.reading-panel table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.reading-panel .reading-bottom {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid hsl(var(--border));
+}
+
+@media (max-width: 639px) {
+  .reading-panel {
+    padding: 1.25rem;
+    border-radius: 0.9rem;
+  }
+  .reading-panel h1 {
+    overflow-wrap: anywhere;
+  }
+}

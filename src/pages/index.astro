@@ -1,77 +1,145 @@
 ---
 import { Image } from 'astro:assets'
 
-import { Quote } from 'astro-pure/advanced'
-import PostPreview from '@/components/post/PostPreview.astro'
 import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
-import { Button, Card, Icon, Label } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
-import ProjectCard from '@/components/home/ProjectCard.astro'
-import Section from '@/components/home/Section.astro'
-import SkillLayout from '@/components/home/SkillLayout.astro'
+import PostPreview from '@/components/post/PostPreview.astro'
 import config from '@/site-config'
 
-const languages = ['Html', 'JavaScript', 'CSS', 'Shell']
-const frontend = ['TypeScript', 'Vite', 'Webpack', 'Astro']
-const backend = ['Vercel', 'Waline']
-
-const MAX_POSTS = 10
-const allPosts = await getBlogCollection()
-const allPostsByDate = sortMDByDate(allPosts).slice(0, MAX_POSTS)
-
+const allPosts = sortMDByDate(await getBlogCollection()).filter((post) => !post.data.draft)
+const latestPosts = allPosts.slice(0, 4)
 const imagePath = config.logo.src
 const images = import.meta.glob<{ default: ImageMetadata }>(
   '/src/assets/*.{jpeg,jpg,png,gif,avif,webp}'
 )
-if (!images[imagePath])
-  throw new Error(
-    `"${imagePath}" does not exist in glob: "src/assets/*.{jpeg,jpg,png,gif,avif,webp}"`
-  )
+if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
 ---
 
-<PageLayout meta={{ title: 'Home' }} highlightColor='#4AA32E' showLoader>
-  <main class='flex w-full flex-col items-center'>
-    <section class='animate mb-10 flex flex-col items-center gap-y-7' id='content-header'>
+<PageLayout meta={{ title: 'Home' }} showLoader>
+  <main class='home'>
+    <section class='home-intro animate' id='content-header' aria-label='About Iridescent'>
+      <div>
+        <h1>{config.author}</h1>
+        <p>Welcome to the gateway of a new world.</p>
+      </div>
       <Image
         src={images[imagePath]()}
         alt={config.logo.alt || 'Profile'}
-        class='h-28 w-auto rounded-full border p-1'
+        class='home-avatar'
         loading='eager'
         fetchpriority='high'
       />
-      {/* -纵向-居中-行间距*/}
-      <div class='flex flex-col items-center gap-y-4'>
-        <h1 class='text-3xl font-medium'>{config.author}</h1>
-      </div>
     </section>
 
-    <br>  
-
-    {/* 主页内容 */}
-    <div id='content' class='animate flex flex-col gap-y-10 md:w-4/5 lg:w-5/6'>
-      {/* About 关于我*/}
-      <Section title='About'>
-        <p class='text-muted-foreground font-bold' style="line-height: 1.8;">
-          🍂 Welcome to the gateway of a new world! 🍂
-        </p>
-      </Section>
-
-      {/* Posts 我的博客列表 */}
+    <section class='home-posts animate' id='content' aria-labelledby='latest-writing'>
+      <div class='home-section-heading'>
+        <h2 id='latest-writing'>Posts</h2>
+        <a href='/blog'>All posts <span aria-hidden='true'>↗</span></a>
+      </div>
       {
-        allPostsByDate.length > 0 && (
-          <Section title='Posts'>
-            <a>
-              {allPostsByDate.map((p) => (
-                <PostPreview post={p} simple />
-              ))}
-            </a>
-            <Button title='More posts' class='w-fit self-end' href='/blog' variant='ahead' />
-          </Section>
+        latestPosts.length > 0 ? (
+          <ul>
+            {latestPosts.map((post) => (
+              <PostPreview {post} simple />
+            ))}
+          </ul>
+        ) : (
+          <p class='text-muted-foreground'>No posts yet.</p>
         )
       }
-
-    </div>
-
-    <Quote class='mt-12' />
+    </section>
   </main>
 </PageLayout>
+
+<style>
+  .home {
+    width: min(100%, 55rem);
+    margin-inline: auto;
+    padding: 2rem 0 3rem;
+  }
+  .home-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-bottom: 3.5rem;
+    margin-bottom: 3rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  h1 {
+    margin: 0 0 1.2rem;
+    font-size: clamp(2.6rem, 6vw, 4rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  .home-intro p {
+    margin: 0;
+    max-width: 27rem;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #aaaeb7;
+  }
+  .home-avatar {
+    flex: 0 0 auto;
+    width: 6.5rem;
+    height: 6.5rem;
+    object-fit: cover;
+    border: 1px solid #ffffff24;
+    border-radius: 50%;
+    padding: 0.25rem;
+  }
+  .home-section-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .home-section-heading h2 {
+    font-size: 1.3rem;
+    font-weight: 400;
+  }
+  .home-section-heading > a {
+    color: #a1a8b3;
+    font-size: 0.9rem;
+  }
+  .home-posts ul {
+    padding: 0;
+    list-style: none;
+  }
+  .home-posts :global(.post-preview) {
+    margin: 0;
+    padding: 1.35rem 0.5rem;
+    border: 0;
+    border-bottom: 1px solid #ffffff10;
+    border-radius: 0.3rem;
+    background: transparent;
+    backdrop-filter: none;
+  }
+  .home-posts :global(.post-preview strong) {
+    font-weight: 500;
+  }
+  @media (max-width: 639px) {
+    .home {
+      padding-top: 1rem;
+    }
+    .home-intro {
+      align-items: flex-start;
+      gap: 1rem;
+      padding-bottom: 2.5rem;
+      margin-bottom: 2rem;
+    }
+    .home-avatar {
+      width: 4rem;
+      height: 4rem;
+      margin-top: 0.2rem;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 8vw, 2.8rem);
+    }
+    .home-intro p {
+      font-size: 0.95rem;
+    }
+  }
+</style>

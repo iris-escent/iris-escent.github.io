@@ -225,7 +225,10 @@ export function createPixelQuote(canvas: HTMLCanvasElement, options: { reducedMo
     context.restore()
 
     const lineFadeDuration = 1100
-    const stagger = (openingDuration - 300 - lineFadeDuration) / Math.max(rowCount - 1, 1)
+    const stagger = Math.min(
+      lineFadeDuration * 0.62,
+      (openingDuration - 300 - lineFadeDuration) / Math.max(rowCount - 1, 1)
+    )
     for (let row = 0; row < rowCount; row += 1) {
       const progress = options.reducedMotion
         ? 1
@@ -233,17 +236,24 @@ export function createPixelQuote(canvas: HTMLCanvasElement, options: { reducedMo
       if (progress === 0) continue
       const tile = line(row)
       const y = originY + row * lineHeight
-      // Reveal the complete line at once, from faint to its final translucent tone.
-      context.globalAlpha = progress * progress * (3 - 2 * progress)
-      context.drawImage(tile.image, originX, y, tile.width, tile.height)
+      // The whole line floats in from the left while becoming visible.
+      const eased = progress * progress * (3 - 2 * progress)
+      context.globalAlpha = eased
+      const drift = (1 - eased) * Math.min(24, fontSize * 0.75)
+      context.drawImage(tile.image, originX - drift, y, tile.width, tile.height)
     }
-    if (options.reducedMotion || elapsed >= openingDuration) {
-      const progress = options.reducedMotion ? 1 : Math.min(1, (elapsed - openingDuration) / 1100)
-      context.globalAlpha = progress * progress * (3 - 2 * progress)
+    const authorStart = 300 + (rowCount - 1) * stagger + lineFadeDuration * 0.62
+    if (options.reducedMotion || elapsed >= authorStart) {
+      const progress = options.reducedMotion
+        ? 1
+        : Math.min(1, (elapsed - authorStart) / lineFadeDuration)
+      const eased = progress * progress * (3 - 2 * progress)
+      context.globalAlpha = eased
+      const drift = (1 - eased) * Math.min(24, fontSize * 0.75)
       const tile = author()
       context.drawImage(
         tile.image,
-        originX + authorX,
+        originX + authorX - drift,
         originY + authorY,
         tile.width * authorScale,
         tile.height * authorScale
