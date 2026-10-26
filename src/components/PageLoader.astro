@@ -34,13 +34,11 @@ const previewEnabled = import.meta.env.DEV
   <canvas class='page-loader__canvas' data-page-loader-canvas aria-hidden='true'></canvas>
   <blockquote class='page-loader__quote'>
     {
-      introQuote.split('\n').map((line, index) => (
-        <p class='intro-line' style={`--line-index: ${index}`}>
-          {line}
-        </p>
+      introQuote.split('\n').map((line) => (
+        <p class='intro-line'>{line}</p>
       ))
     }
-    <cite class='intro-line page-loader__author' style='--line-index: 6'>{introAuthor}</cite>
+    <cite class='intro-line page-loader__author'>{introAuthor}</cite>
   </blockquote>
 </div>
 
@@ -51,6 +49,7 @@ const previewEnabled = import.meta.env.DEV
   const preview =
     import.meta.env.DEV && new URLSearchParams(window.location.search).get('intro') === 'preview'
   const canvas = document.querySelector<HTMLCanvasElement>('[data-page-loader-canvas]')
+  const quote = loader?.querySelector<HTMLElement>('.page-loader__quote')
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const storageKey = preview ? 'iridescent-intro-preview-seen' : 'iridescent-intro-seen'
   const seen = (() => {
@@ -90,9 +89,16 @@ const previewEnabled = import.meta.env.DEV
       exiting = true
       loader.classList.add('is-hidden')
       loader.setAttribute('aria-hidden', 'true')
-      removalTimer = window.setTimeout(finish, reduceMotion ? 120 : 2200)
+      removalTimer = window.setTimeout(finish, reduceMotion ? 120 : 3000)
     }
     window.addEventListener('pagehide', finish, { once: true, signal: events.signal })
+    quote?.addEventListener(
+      'animationend',
+      (event) => {
+        if (event.animationName === 'intro-quote-arrive') hide()
+      },
+      { signal: events.signal }
+    )
     // Begin with the real thin font; do not flash a fallback face during the reveal.
     void Promise.race([
       document.fonts.load('100 24px "Playwrite US Trad"'),
@@ -105,7 +111,8 @@ const previewEnabled = import.meta.env.DEV
         window.clearTimeout(fontTimer)
         if (events.signal.aborted) return
         loader.classList.add('is-ready')
-        autoTimer = window.setTimeout(hide, reduceMotion ? 8000 : 11000)
+        // Fade as soon as the whole quote is revealed; the timer is a fallback.
+        autoTimer = window.setTimeout(hide, reduceMotion ? 300 : 3400)
       })
   }
 </script>
@@ -124,8 +131,8 @@ const previewEnabled = import.meta.env.DEV
     opacity: 1;
     visibility: visible;
     transition:
-      opacity 2200ms ease-in-out,
-      visibility 2200ms ease-in-out;
+      opacity 3000ms ease-in-out,
+      visibility 3000ms ease-in-out;
   }
   .page-loader.is-hidden {
     pointer-events: none;
@@ -158,6 +165,11 @@ const previewEnabled = import.meta.env.DEV
     font-size: clamp(1.1rem, 1.85vw, 1.875rem);
     line-height: 2;
     color: rgba(223, 231, 241, 0.72);
+    opacity: 0;
+    transform: translateX(-0.75rem);
+    mask-image: linear-gradient(to right, #000 40%, transparent 60%);
+    mask-size: 250% 100%;
+    mask-position: 100% 0;
   }
   .page-loader__quote .intro-line {
     display: block;
@@ -167,26 +179,25 @@ const previewEnabled = import.meta.env.DEV
     font-size: inherit;
     line-height: inherit;
     font-style: normal;
-    opacity: 0;
-    transform: translateX(-1rem);
   }
-  .page-loader.is-ready .intro-line {
-    animation: intro-line-arrive 1100ms ease both;
-    animation-delay: calc(300ms + var(--line-index) * 682ms);
+  .page-loader.is-ready .page-loader__quote {
+    animation: intro-quote-arrive 3000ms ease-in-out both;
   }
   .page-loader__quote .page-loader__author {
     margin-top: clamp(2.25rem, 7.5vh, 6rem);
     font-size: 0.86em;
     text-align: right;
   }
-  @keyframes intro-line-arrive {
+  @keyframes intro-quote-arrive {
     from {
       opacity: 0;
-      transform: translateX(-1rem);
+      transform: translateX(-0.75rem);
+      mask-position: 100% 0;
     }
     to {
       opacity: 1;
       transform: translateX(0);
+      mask-position: 0 0;
     }
   }
   @media (max-width: 639px) {
@@ -209,10 +220,11 @@ const previewEnabled = import.meta.env.DEV
     .page-loader {
       transition-duration: 120ms;
     }
-    .page-loader.is-ready .intro-line {
+    .page-loader.is-ready .page-loader__quote {
       animation: none;
       transform: none;
       opacity: 1;
+      mask-image: none;
     }
   }
 </style>
