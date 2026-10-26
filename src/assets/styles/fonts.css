@@ -1,4 +1,12 @@
 @font-face {
+  font-family: 'Mrs Saint Delafield';
+  src: url('/fonts/mrs-saint-delafield-regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'WindSong';
   src: url('/fonts/windsong-regular.ttf') format('truetype');
   font-style: normal;
