@@ -1,5 +1,5 @@
 ---
-import { introAuthor, introQuote } from './intro/PixelQuote'
+import { introAuthor, introQuote } from './intro/introQuote'
 
 const previewEnabled = import.meta.env.DEV
 ---
@@ -32,19 +32,25 @@ const previewEnabled = import.meta.env.DEV
 
 <div class='page-loader' data-page-loader role='region' aria-label='开场引言'>
   <canvas class='page-loader__canvas' data-page-loader-canvas aria-hidden='true'></canvas>
-  <canvas class='page-loader__quote' data-page-loader-quote aria-hidden='true'></canvas>
-  <p class='page-loader__accessible'>{introQuote} {introAuthor}</p>
+  <blockquote class='page-loader__quote'>
+    {
+      introQuote.split('\n').map((line, index) => (
+        <p class='intro-line' style={`--line-index: ${index}`}>
+          {line}
+        </p>
+      ))
+    }
+    <cite class='intro-line page-loader__author' style='--line-index: 6'>{introAuthor}</cite>
+  </blockquote>
 </div>
 
 <script>
   import { startStardust } from './background/Stardust'
-  import { createPixelQuote } from './intro/PixelQuote'
 
   const loader = document.querySelector<HTMLElement>('[data-page-loader]')
   const preview =
     import.meta.env.DEV && new URLSearchParams(window.location.search).get('intro') === 'preview'
   const canvas = document.querySelector<HTMLCanvasElement>('[data-page-loader-canvas]')
-  const quoteCanvas = document.querySelector<HTMLCanvasElement>('[data-page-loader-quote]')
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const storageKey = preview ? 'iridescent-intro-preview-seen' : 'iridescent-intro-seen'
   const seen = (() => {
@@ -55,14 +61,13 @@ const previewEnabled = import.meta.env.DEV
     }
   })()
 
-  if (seen || !loader || !canvas || !quoteCanvas) {
+  if (seen || !loader || !canvas) {
     loader?.remove()
     document.documentElement.classList.remove('page-loader-active', 'page-loader-preview')
   } else {
     const stopStars = startStardust(canvas)
-    const quote = createPixelQuote(quoteCanvas, { reducedMotion: reduceMotion })
     const events = new AbortController()
-    let animation = 0
+    let fontTimer = 0
     let autoTimer = 0
     let removalTimer = 0
     let exiting = false
@@ -73,7 +78,7 @@ const previewEnabled = import.meta.env.DEV
     const finish = () => {
       events.abort()
       stopStars()
-      cancelAnimationFrame(animation)
+      window.clearTimeout(fontTimer)
       window.clearTimeout(autoTimer)
       window.clearTimeout(removalTimer)
       loader.remove()
@@ -87,23 +92,21 @@ const previewEnabled = import.meta.env.DEV
       loader.setAttribute('aria-hidden', 'true')
       removalTimer = window.setTimeout(finish, reduceMotion ? 120 : 2200)
     }
-    const resize = () => quote?.resize(window.innerWidth, window.innerHeight)
-    const draw = (now = performance.now()) => {
-      if (quote?.draw(now)) hide()
-      if (!reduceMotion) animation = requestAnimationFrame(draw)
-    }
-    resize()
-    draw()
-    window.addEventListener(
-      'resize',
-      () => {
-        resize()
-        if (reduceMotion) draw()
-      },
-      { passive: true, signal: events.signal }
-    )
     window.addEventListener('pagehide', finish, { once: true, signal: events.signal })
-    autoTimer = window.setTimeout(hide, quote?.duration || 8000)
+    // Begin with the real thin font; do not flash a fallback face during the reveal.
+    void Promise.race([
+      document.fonts.load('100 24px "Playwrite US Trad"'),
+      new Promise<void>((resolve) => {
+        fontTimer = window.setTimeout(resolve, 1500)
+      })
+    ])
+      .catch(() => undefined)
+      .then(() => {
+        window.clearTimeout(fontTimer)
+        if (events.signal.aborted) return
+        loader.classList.add('is-ready')
+        autoTimer = window.setTimeout(hide, reduceMotion ? 8000 : 11000)
+      })
   }
 </script>
 
@@ -113,6 +116,9 @@ const previewEnabled = import.meta.env.DEV
     inset: 0;
     z-index: 2147483647;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding-block: 1.5rem;
     background: #020202;
     color: white;
     opacity: 1;
@@ -132,33 +138,81 @@ const previewEnabled = import.meta.env.DEV
   :global(html.page-loader-active) {
     overflow: hidden;
   }
-  .page-loader__canvas,
-  .page-loader__quote {
+  .page-loader__canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
-  }
-  .page-loader__canvas {
     z-index: 0;
   }
-  .page-loader__quote {
+  .page-loader .page-loader__quote {
+    position: relative;
     z-index: 1;
-    filter: blur(0.15px);
+    width: max-content;
+    max-width: min(77vw, 64rem);
+    margin: 0 0 0 11vw;
+    font-family: 'Playwrite US Trad', cursive;
+    font-weight: 100;
+    font-synthesis: none;
+    font-size: clamp(1.1rem, 1.85vw, 1.875rem);
+    line-height: 2;
+    color: rgba(223, 231, 241, 0.72);
   }
-  .page-loader__accessible {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .page-loader__quote .intro-line {
+    display: block;
+    margin: 0;
+    font-family: inherit;
+    font-weight: 100;
+    font-size: inherit;
+    line-height: inherit;
+    font-style: normal;
+    opacity: 0;
+    transform: translateX(-1rem);
+  }
+  .page-loader.is-ready .intro-line {
+    animation: intro-line-arrive 1100ms ease both;
+    animation-delay: calc(300ms + var(--line-index) * 682ms);
+  }
+  .page-loader__quote .page-loader__author {
+    margin-top: clamp(2.25rem, 7.5vh, 6rem);
+    font-size: 0.86em;
+    text-align: right;
+  }
+  @keyframes intro-line-arrive {
+    from {
+      opacity: 0;
+      transform: translateX(-1rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  @media (max-width: 639px) {
+    .page-loader .page-loader__quote {
+      margin-left: 6.5vw;
+      max-width: 86vw;
+      font-size: clamp(0.875rem, 3.7vw, 1.125rem);
+    }
+  }
+  @media (max-height: 500px) {
+    .page-loader .page-loader__quote {
+      font-size: 0.875rem;
+      line-height: 1.8;
+    }
+    .page-loader__quote .page-loader__author {
+      margin-top: 1.25rem;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .page-loader {
       transition-duration: 120ms;
+    }
+    .page-loader.is-ready .intro-line {
+      animation: none;
+      transform: none;
+      opacity: 1;
     }
   }
 </style>

@@ -1,29 +1,34 @@
-/* Night shell and an independent light palette for reading surfaces. */
+/* Night shell and the matching palette for Markdown reading. */
 html[data-site-theme='night'] {
   color-scheme: dark;
-  --background: 220 18% 3%;
-  --foreground: 220 10% 93%;
-  --card: 220 14% 7%;
-  --card-foreground: 220 10% 93%;
-  --popover: 220 14% 8%;
-  --popover-foreground: 220 10% 93%;
-  --primary: 188 25% 76%;
-  --primary-foreground: 220 18% 6%;
-  --secondary: 220 12% 12%;
-  --secondary-foreground: 220 10% 88%;
-  --muted: 220 12% 10%;
-  --muted-foreground: 220 8% 68%;
-  --accent: 220 12% 13%;
-  --accent-foreground: 220 10% 93%;
-  --border: 220 10% 17%;
-  --input: 220 10% 17%;
-  --ring: 188 25% 76%;
-  --grid-color: rgba(220, 230, 245, 0.022);
+  --background: 0 0% 3%;
+  --foreground: 0 0% 93%;
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 93%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 93%;
+  --primary: 0 0% 78%;
+  --primary-foreground: 0 0% 6%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 88%;
+  --muted: 0 0% 10%;
+  --muted-foreground: 0 0% 68%;
+  --accent: 0 0% 13%;
+  --accent-foreground: 0 0% 93%;
+  --border: 0 0% 17%;
+  --input: 0 0% 17%;
+  --ring: 0 0% 78%;
+  --grid-color: rgba(255, 255, 255, 0.022);
   --grid-size: 48px;
 }
 
 body {
   isolation: isolate;
+}
+body[data-background='grid'] {
+  --background: 0 0% 4%;
+  --grid-size: 24px;
+  --grid-color: hsl(0 0% 20% / 0.2);
 }
 #main-container {
   position: relative;
@@ -34,33 +39,36 @@ body {
 }
 
 .reading-panel {
-  color-scheme: light;
-  --background: 0 0% 100%;
-  --foreground: 240 5% 1%;
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
-  --primary: 98 42% 44%;
-  --primary-foreground: 0 0% 92.5%;
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
-  --muted: 240 4.8% 95%;
-  --muted-foreground: 240 5% 10%;
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
-  --ring: 240 5.9% 10%;
-  --h3-color: 106 83% 28%;
+  color-scheme: dark;
+  --background: 0 0% 4%;
+  --foreground: 0 0% 88%;
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 88%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 88%;
+  --primary: 0 0% 78%;
+  --primary-foreground: 0 0% 6%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 88%;
+  --muted: 0 0% 10%;
+  --muted-foreground: 0 0% 77%;
+  --accent: 0 0% 13%;
+  --accent-foreground: 0 0% 93%;
+  --border: 0 0% 20%;
+  --input: 0 0% 20%;
+  --ring: 0 0% 78%;
+  --h3-color: 90 85% 40%;
   --un-default-border-color: hsl(var(--border) / 1);
   min-width: 0;
-  padding: clamp(1.25rem, 3.5vw, 3rem);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 1.1rem;
-  background: #fff;
+  padding: 1.5rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: hsl(var(--foreground));
-  box-shadow: 0 24px 80px #0005;
+}
+
+html[data-site-theme='night'] .reading-panel .astro-code pre span {
+  color: var(--shiki-dark, inherit) !important;
 }
 
 .reading-panel img {
@@ -78,8 +86,7 @@ body {
 
 @media (max-width: 639px) {
   .reading-panel {
-    padding: 1.25rem;
-    border-radius: 0.9rem;
+    padding: 0.75rem 0;
   }
   .reading-panel h1 {
     overflow-wrap: anywhere;

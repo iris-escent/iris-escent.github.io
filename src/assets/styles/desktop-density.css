@@ -1,0 +1,164 @@
+/* Match the quieter desktop density at normal browser zoom. */
+@media (min-width: 1024px) {
+  body[data-desktop-density='compact'] {
+    --grid-size: 40px;
+  }
+
+  [data-desktop-density='compact'] #main-container {
+    max-width: 56rem;
+    padding-inline: calc(2rem + env(safe-area-inset-left)) calc(2rem + env(safe-area-inset-right));
+  }
+
+  html[data-site-theme='night'] .site-header {
+    width: 100%;
+    max-width: 52rem;
+    top: max(0.8rem, env(safe-area-inset-top));
+    min-height: 3rem;
+    margin-block: 0.8rem 2.4rem;
+    margin-inline: auto;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.8rem;
+  }
+
+  html[data-site-theme='night'] .site-brand {
+    font-size: 0.9rem;
+  }
+
+  html[data-site-theme='night'] .site-navigation {
+    gap: 1.35rem;
+    font-size: 0.85rem;
+  }
+
+  html[data-site-theme='night'] .site-navigation a {
+    padding-block: 0.4rem;
+  }
+
+  html[data-site-theme='night'] .site-search svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  [data-desktop-density='compact'] .home {
+    max-width: 44rem;
+    padding-block: 1.2rem 2.4rem;
+  }
+
+  [data-desktop-density='compact'] .home-hero {
+    margin-bottom: 2.4rem;
+    padding-block: 2.4rem;
+  }
+
+  [data-desktop-density='compact'] .home-identity {
+    gap: 1.2rem;
+  }
+
+  [data-desktop-density='compact'] .home-hero .home-name {
+    font-size: clamp(2.8rem, 4.8vw, 4rem);
+  }
+
+  [data-desktop-density='compact'] .home-hero .home-motto {
+    margin-top: 1.2rem;
+    font-size: 1.1rem;
+  }
+
+  [data-desktop-density='compact'] .home-avatar {
+    width: 6rem;
+    height: 6rem;
+    border-radius: 0.4rem;
+  }
+
+  [data-desktop-density='compact'] .home-section-heading {
+    margin-bottom: 1.2rem;
+    gap: 0.8rem;
+  }
+
+  [data-desktop-density='compact'] .home-section-heading h2 {
+    font-size: 1.1rem;
+  }
+
+  [data-desktop-density='compact'] .home-section-heading > a {
+    font-size: 0.8rem;
+  }
+
+  [data-desktop-density='compact'] .content-preview--simple .entry-card {
+    padding: 1.1rem 0.4rem;
+  }
+
+  [data-desktop-density='compact'] .content-preview--simple .entry-meta {
+    font-size: 0.75rem;
+  }
+
+  [data-desktop-density='compact'] .content-preview--simple .entry-title {
+    font-size: 1rem;
+  }
+
+  [data-desktop-density='compact'] .post-timeline {
+    --date-width: 3.7rem;
+    --rail-width: 2.1rem;
+  }
+
+  [data-desktop-density='compact'] .timeline-year {
+    margin-bottom: 1.6rem;
+  }
+
+  [data-desktop-density='compact'] .timeline-year::before {
+    top: 0.9rem;
+  }
+
+  [data-desktop-density='compact'] .timeline-year-heading {
+    min-height: 2.4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  [data-desktop-density='compact'] .post-timeline h3 {
+    font-size: 1.4rem;
+  }
+
+  [data-desktop-density='compact'] .timeline-count {
+    font-size: 0.8rem;
+  }
+
+  [data-desktop-density='compact'] .timeline-year-node {
+    width: 0.7rem;
+    height: 0.7rem;
+  }
+
+  [data-desktop-density='compact'] .timeline-entry {
+    padding-block: 0.5rem;
+  }
+
+  [data-desktop-density='compact'] .post-timeline time {
+    font-size: 0.9rem;
+  }
+
+  [data-desktop-density='compact'] .timeline-card {
+    min-height: 3.8rem;
+    padding: 0.85rem 1.1rem;
+    gap: 0.8rem;
+    border-radius: 1.2rem;
+  }
+
+  [data-desktop-density='compact'] .timeline-title {
+    font-size: 1rem;
+  }
+
+  [data-desktop-density='compact'] .timeline-tag {
+    font-size: 0.75rem;
+  }
+
+  [data-desktop-density='compact'] .timeline-card svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  html[data-site-theme='night'] #main-container > footer {
+    max-width: 52rem;
+    margin-top: 4rem;
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+  }
+
+  html[data-site-theme='night'] footer .text-sm {
+    font-size: inherit;
+  }
+}

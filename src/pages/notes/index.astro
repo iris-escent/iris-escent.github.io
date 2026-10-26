@@ -11,8 +11,8 @@ export const prerender = true
 const allNotes = sortMDByDate(await getBlogCollection('notes')) as CollectionEntry<'notes'>[]
 
 const meta = {
-  description: 'Short notes and lightweight records',
-  title: 'Notes'
+  description: '随手记下的想法、片段与日常',
+  title: 'Life'
 }
 ---
 
@@ -22,16 +22,16 @@ const meta = {
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
       <h1 class='mb-6 text-3xl font-medium'>
-        Notes
-        <span class='text-base font-normal text-muted-foreground'> — {allNotes.length} notes</span>
+        Life
+        <span class='text-base font-normal text-muted-foreground'> — {allNotes.length} 篇</span>
       </h1>
     </div>
 
     {
       allNotes.length === 0 ? (
-        <p>No notes yet.</p>
+        <p class='text-muted-foreground'>还没有 Life 内容。</p>
       ) : (
-        <section id='content' class='animate' aria-label='Notes list'>
+        <section id='content' class='animate' aria-label='Life 列表'>
           <ul class='flex flex-col gap-y-3 text-start'>
             {allNotes.map((note) => (
               <ContentPreview post={note} detailed />

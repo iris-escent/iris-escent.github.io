@@ -31,7 +31,10 @@ for (const post of posts) {
               </time>
               <span class='timeline-node' aria-hidden='true' />
               <a class='timeline-card' href={`/blog/${post.id}`} data-astro-prefetch>
-                <span class='timeline-title'>{post.data.title}</span>
+                <span class='timeline-title'>
+                  {post.data.draft && <span class='timeline-draft'>(Draft) </span>}
+                  {post.data.title}
+                </span>
                 {post.data.tags[0] && <span class='timeline-tag'>#{post.data.tags[0]}</span>}
                 <svg
                   width='18'
@@ -89,7 +92,7 @@ for (const post of posts) {
     letter-spacing: -0.02em;
   }
   .timeline-count {
-    color: #929aa5;
+    color: #999;
     font-size: 0.95rem;
   }
   .timeline-year-node {
@@ -97,9 +100,9 @@ for (const post of posts) {
     justify-self: center;
     width: 0.85rem;
     height: 0.85rem;
-    border: 2px solid #a5c4cf;
+    border: 2px solid #bbb;
     border-radius: 50%;
-    background: #090c10;
+    background: rgba(0, 0, 0, 0.95);
   }
   ol {
     margin: 0;
@@ -110,7 +113,7 @@ for (const post of posts) {
     padding-block: 0.6rem;
   }
   .post-timeline time {
-    color: #aeb5c0;
+    color: #b8b8b8;
     font-size: 1.05rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
@@ -122,8 +125,8 @@ for (const post of posts) {
     width: 0.4rem;
     height: 0.4rem;
     border-radius: 50%;
-    background: #6d8796;
-    box-shadow: 0 0 0 4px #080b10;
+    background: #888;
+    box-shadow: 0 0 0 4px #080808;
   }
   .timeline-card {
     display: flex;
@@ -132,19 +135,19 @@ for (const post of posts) {
     min-width: 0;
     min-height: 4.7rem;
     padding: 1.1rem 1.4rem;
-    border: 1px solid rgba(190, 198, 211, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 1.45rem;
-    background: rgba(8, 10, 14, 0.7);
+    background: rgba(0, 0, 0, 0.55);
     transition:
       background 200ms ease,
       border-color 200ms ease;
   }
   .timeline-card:hover {
-    border-color: rgba(190, 211, 222, 0.45);
-    background: rgba(22, 26, 32, 0.85);
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.035);
   }
   .timeline-card:focus-visible {
-    outline: 2px solid #afcdd4;
+    outline: 2px solid #ccc;
     outline-offset: 4px;
   }
   .timeline-title {
@@ -152,16 +155,20 @@ for (const post of posts) {
     min-width: 0;
     font-size: 1.1rem;
     line-height: 1.65;
-    color: #e6e7eb;
+    color: #e7e7e7;
     overflow-wrap: anywhere;
   }
   .timeline-tag {
-    color: #7f8997;
+    color: #929292;
     font-size: 0.8rem;
+  }
+  .timeline-title .timeline-draft {
+    font-family: inherit;
+    color: #d89696;
   }
   svg {
     flex: 0 0 auto;
-    color: #a5aab3;
+    color: #aaa;
   }
   @media (max-width: 639px) {
     .post-timeline {

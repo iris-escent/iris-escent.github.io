@@ -10,19 +10,25 @@ import config from '@/site-config'
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseLayout /> component.
 import '@/assets/styles/global.css'
+import '@/assets/styles/fonts.css'
 import '@/assets/styles/app.css'
 import '@/assets/styles/theme.css'
+import '@/assets/styles/desktop-density.css'
 
 interface Props {
   meta: SiteMeta
   highlightColor?: string
   showLoader?: boolean
+  compactDesktop?: boolean
+  showStardust?: boolean
 }
 
 const {
   meta: { articleDate, description = config.description, ogImage, title },
   highlightColor,
   showLoader = false,
+  compactDesktop = false,
+  showStardust = true,
   ...props
 } = Astro.props
 ---
@@ -32,13 +38,18 @@ const {
     <BaseHead {articleDate} {description} {ogImage} {title} />
     <ThemeProvider />
     <script is:inline>
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#07090c')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#080808')
     </script>
   </head>
 
-  <body class='flex justify-center bg-background text-foreground' {...props}>
+  <body
+    class='flex justify-center bg-background text-foreground'
+    data-desktop-density={compactDesktop ? 'compact' : undefined}
+    data-background={showStardust ? 'stardust' : 'grid'}
+    {...props}
+  >
     {showLoader && <PageLoader />}
-    <Stardust />
+    {showStardust && <Stardust />}
     <div
       id='main-container'
       class='w-full max-w-[70rem] min-h-[100dvh] flex flex-col justify-between'

@@ -1,5 +1,6 @@
 ---
-import PageLayout from '@/layouts/CommonPage.astro'
+import { Button } from 'astro-pure/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
 import ProjectSection from '@/components/projects/ProjectSection.astro'
 
 const projects = [
@@ -14,6 +15,12 @@ const projects = [
 ]
 ---
 
-<PageLayout title='Projects'>
-  <ProjectSection projects={projects} />
+<PageLayout meta={{ title: 'Projects' }}>
+  <Button title='Back' href='/' variant='back' />
+  <main class='mt-6 lg:mt-10'>
+    <h1 id='content-header' class='mb-6 text-3xl font-medium animate'>Projects</h1>
+    <div id='content' class='animate'>
+      <ProjectSection projects={projects} />
+    </div>
+  </main>
 </PageLayout>

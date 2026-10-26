@@ -22,12 +22,12 @@ const {
 } = Astro.props
 ---
 
-<PageLayout {meta} {highlightColor} {...props}>
-  <Button title='Back' href={back} variant='back' />
+<PageLayout {meta} {highlightColor} showStardust={false} {...props}>
+  <div class='reading-back'><Button title='Back' href={back} variant='back' /></div>
   <main class:list={['reading-layout', { 'has-sidebar': showSidebar }]}>
     {
       showSidebar && (
-        <aside class='reading-sidebar animate' id='sidebar' aria-label='文章目录' tabindex='-1'>
+        <aside class='reading-sidebar' id='sidebar' aria-label='文章目录' tabindex='-1'>
           <button class='reading-sidebar-close' aria-label='关闭目录'>
             <span aria-hidden='true'>×</span>
           </button>
@@ -63,7 +63,7 @@ const {
           aria-label='Toggle sidebar'
           aria-controls='sidebar'
           aria-expanded='false'
-          class='size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 lg:hidden sm:size-12'
+          class='size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 sm:size-12'
           id='sidebar-btn'
         >
           <Icon name='list' />
@@ -99,27 +99,39 @@ const {
       toggle?.focus()
     }
   })
-  window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
+  window.matchMedia('(min-width: 1280px)').addEventListener('change', (event) => {
     if (event.matches) setOpen(false)
   })
 </script>
 
 <style>
   .reading-layout {
+    width: min(100%, 56rem);
+    margin-inline: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
     align-items: start;
     margin-top: 1.5rem;
   }
-  .has-sidebar {
-    grid-template-columns: minmax(0, 1fr) 13rem;
+  .reading-back {
+    width: min(100%, 56rem);
+    margin-inline: auto;
+  }
+  .reading-layout > .reading-panel {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
   }
   .reading-sidebar {
-    grid-column: 2;
+    --toc-width: clamp(10rem, calc((100vw - 56rem) / 2 - 2rem), 15rem);
+    grid-column: 1;
     grid-row: 1;
+    align-self: start;
+    width: var(--toc-width);
+    margin-left: calc(-1 * var(--toc-width) - 1rem);
     position: sticky;
-    top: 6.5rem;
+    z-index: 2;
+    top: 5.5rem;
     max-height: calc(100dvh - 8rem);
     min-width: 0;
     overflow-y: auto;
@@ -137,7 +149,7 @@ const {
     background: #0009;
     backdrop-filter: blur(3px);
   }
-  @media (max-width: 1023px) {
+  @media (max-width: 1279px) {
     .reading-layout,
     .has-sidebar {
       display: block;
@@ -146,16 +158,17 @@ const {
       display: none;
       position: fixed;
       top: 0;
-      right: 0;
+      left: 0;
+      margin: 0;
       z-index: 60;
       width: min(82vw, 21rem);
       height: 100dvh;
       max-height: none;
       padding: 4rem 1.5rem 2rem;
-      border-left: 1px solid #ffffff16;
-      border-radius: 1rem 0 0 1rem;
-      background: #111318;
-      box-shadow: -16px 0 50px #0005;
+      border-right: 1px solid #ffffff16;
+      border-radius: 0 1rem 1rem 0;
+      background: rgba(0, 0, 0, 0.92);
+      box-shadow: 16px 0 50px #0005;
     }
     .reading-sidebar.show {
       display: block;
@@ -176,7 +189,10 @@ const {
       font-size: 1.6rem;
     }
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
+    #sidebar-btn {
+      display: none;
+    }
     #sidebar-shade {
       display: none !important;
     }

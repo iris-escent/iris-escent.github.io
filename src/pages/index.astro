@@ -1,15 +1,16 @@
 ---
-import type { CollectionEntry } from 'astro:content'
 import { Image } from 'astro:assets'
+import type { CollectionEntry } from 'astro:content'
 
 import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
 import PageLayout from '@/layouts/BaseLayout.astro'
-import PostTimeline from '@/components/home/PostTimeline.astro'
+import ContentPreview from '@/components/content/ContentPreview.astro'
 import config from '@/site-config'
 
 const allPosts = sortMDByDate(await getBlogCollection()).filter(
   (post): post is CollectionEntry<'blog'> => post.collection === 'blog' && !post.data.draft
 )
+const latestPosts = allPosts.slice(0, 4)
 const imagePath = config.logo.src
 const images = import.meta.glob<{ default: ImageMetadata }>(
   '/src/assets/*.{jpeg,jpg,png,gif,avif,webp}'
@@ -17,7 +18,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
 ---
 
-<PageLayout meta={{ title: 'Home' }} showLoader>
+<PageLayout meta={{ title: 'Home' }} showLoader compactDesktop>
   <main class='home'>
     <section class='home-hero animate' id='content-header' aria-label='About Iridescent'>
       <div class='home-identity'>
@@ -41,8 +42,12 @@ if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
         <a href='/blog'>All posts <span aria-hidden='true'>↗</span></a>
       </div>
       {
-        allPosts.length > 0 ? (
-          <PostTimeline posts={allPosts} />
+        latestPosts.length > 0 ? (
+          <ul class='home-post-list'>
+            {latestPosts.map((post) => (
+              <ContentPreview {post} simple />
+            ))}
+          </ul>
         ) : (
           <p class='text-muted-foreground'>No posts yet.</p>
         )
@@ -52,20 +57,6 @@ if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
 </PageLayout>
 
 <style>
-  @font-face {
-    font-family: 'WindSong';
-    src: url('/fonts/windsong-regular.ttf') format('truetype');
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Playwrite US Trad';
-    src: url('/fonts/playwrite-us-trad-variable.ttf') format('truetype');
-    font-style: normal;
-    font-weight: 100 400;
-    font-display: swap;
-  }
   .home {
     width: min(100%, 55rem);
     margin-inline: auto;
@@ -126,6 +117,11 @@ if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
   .home-section-heading > a {
     color: #a1a8b3;
     font-size: 0.9rem;
+  }
+  .home-post-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   @media (max-width: 639px) {
     .home {

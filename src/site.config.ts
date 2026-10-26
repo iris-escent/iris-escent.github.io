@@ -49,8 +49,8 @@ export const theme: ThemeUserConfig = {
   header: {
     menu: [
       { title: 'Blog', link: '/blog' },
-      { title: 'Notes', link: '/notes' },
       { title: 'Projects', link: '/projects' },
+      { title: 'Life', link: '/notes' },
       { title: 'Links', link: '/links' }
     ]
   },
@@ -168,12 +168,14 @@ export const integ: IntegrationUserConfig = {
     emoji: ['bmoji', 'weibo'],
     // Refer https://waline.js.org/en/reference/client/props.html
     additionalConfigs: {
-      // search: false,
+      noCopyright: true,
+      meta: ['nick', 'mail'],
+      login: 'disable',
+      search: false,
       pageview: true,
       comment: true,
       locale: {
-        reaction0: 'Like',
-        placeholder: 'Welcome to comment. (Email to receive replies. Login is unnecessary)'
+        placeholder: '写下你的想法…'
       },
       imageUploader: false
     }
