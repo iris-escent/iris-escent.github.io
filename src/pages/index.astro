@@ -1,77 +1,151 @@
 ---
 import { Image } from 'astro:assets'
+import type { CollectionEntry } from 'astro:content'
 
-import { Quote } from 'astro-pure/advanced'
-import PostPreview from '@/components/post/PostPreview.astro'
 import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
-import { Button, Card, Icon, Label } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
-import ProjectCard from '@/components/home/ProjectCard.astro'
-import Section from '@/components/home/Section.astro'
-import SkillLayout from '@/components/home/SkillLayout.astro'
+import ContentPreview from '@/components/content/ContentPreview.astro'
 import config from '@/site-config'
 
-const languages = ['Html', 'JavaScript', 'CSS', 'Shell']
-const frontend = ['TypeScript', 'Vite', 'Webpack', 'Astro']
-const backend = ['Vercel', 'Waline']
-
-const MAX_POSTS = 10
-const allPosts = await getBlogCollection()
-const allPostsByDate = sortMDByDate(allPosts).slice(0, MAX_POSTS)
-
+const allPosts = sortMDByDate(await getBlogCollection()).filter(
+  (post): post is CollectionEntry<'blog'> => post.collection === 'blog' && !post.data.draft
+)
+const latestPosts = allPosts.slice(0, 4)
 const imagePath = config.logo.src
 const images = import.meta.glob<{ default: ImageMetadata }>(
   '/src/assets/*.{jpeg,jpg,png,gif,avif,webp}'
 )
-if (!images[imagePath])
-  throw new Error(
-    `"${imagePath}" does not exist in glob: "src/assets/*.{jpeg,jpg,png,gif,avif,webp}"`
-  )
+if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
 ---
 
-<PageLayout meta={{ title: 'Home' }} highlightColor='#4AA32E' showLoader>
-  <main class='flex w-full flex-col items-center'>
-    <section class='animate mb-10 flex flex-col items-center gap-y-7' id='content-header'>
-      <Image
-        src={images[imagePath]()}
-        alt={config.logo.alt || 'Profile'}
-        class='h-28 w-auto rounded-full border p-1'
-        loading='eager'
-        fetchpriority='high'
-      />
-      {/* -纵向-居中-行间距*/}
-      <div class='flex flex-col items-center gap-y-4'>
-        <h1 class='text-3xl font-medium'>{config.author}</h1>
+<PageLayout meta={{ title: 'Home' }} showLoader compactDesktop>
+  <main class='home'>
+    <section class='home-hero animate' id='content-header' aria-label='About Iridescent'>
+      <div class='home-identity'>
+        <div class='home-introduction'>
+          <h1 class='home-name'>{config.author}</h1>
+          <p class='home-motto'>I am rooted, but I flow.</p>
+        </div>
+        <Image
+          src={images[imagePath]()}
+          alt={config.logo.alt || 'Iridescent avatar'}
+          class='home-avatar'
+          loading='eager'
+          fetchpriority='high'
+        />
       </div>
     </section>
 
-    <br>  
-
-    {/* 主页内容 */}
-    <div id='content' class='animate flex flex-col gap-y-10 md:w-4/5 lg:w-5/6'>
-      {/* About 关于我*/}
-      <Section title='About'>
-        <p class='text-muted-foreground font-bold' style="line-height: 1.8;">
-          🍂 Welcome to the gateway of a new world! 🍂
-        </p>
-      </Section>
-
-      {/* Posts 我的博客列表 */}
+    <section class='home-posts animate' id='content' aria-labelledby='latest-writing'>
+      <div class='home-section-heading'>
+        <h2 id='latest-writing'>Posts</h2>
+        <a href='/blog'>All posts <span aria-hidden='true'>↗</span></a>
+      </div>
       {
-        allPostsByDate.length > 0 && (
-          <Section title='Posts'>
-            <a>
-              {allPostsByDate.map((p) => (
-                <PostPreview post={p} simple />
-              ))}
-            </a>
-            <Button title='More posts' class='w-fit self-end' href='/blog' variant='ahead' />
-          </Section>
+        latestPosts.length > 0 ? (
+          <ul class='home-post-list'>
+            {latestPosts.map((post) => (
+              <ContentPreview {post} simple />
+            ))}
+          </ul>
+        ) : (
+          <p class='text-muted-foreground'>No posts yet.</p>
         )
       }
-
-    </div>
-
-    <Quote class='mt-12' />
+    </section>
   </main>
 </PageLayout>
+
+<style>
+  .home {
+    width: min(100%, 55rem);
+    margin-inline: auto;
+    padding: 1.5rem 0 3rem;
+  }
+  .home-hero {
+    margin-bottom: 3rem;
+    padding: 3rem 0;
+    border-bottom: 1px solid #ffffff12;
+  }
+  .home-hero .home-motto {
+    margin: 1.5rem 0 0;
+    font-family: 'Playwrite US Trad', cursive;
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    font-weight: 100;
+    font-synthesis: none;
+    line-height: 2;
+    letter-spacing: 0;
+    color: #b0b4be;
+  }
+  .home-identity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 1.5rem;
+  }
+  .home-introduction {
+    min-width: 0;
+  }
+  .home-hero .home-name {
+    margin: 0;
+    font-family: 'WindSong', 'Segoe Script', cursive;
+    font-size: clamp(3.5rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
+    color: #e2e4e9;
+  }
+  .home-avatar {
+    flex: 0 0 auto;
+    width: 7.5rem;
+    height: 7.5rem;
+    object-fit: cover;
+    border-radius: 0.5rem;
+  }
+  .home-section-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .home-section-heading h2 {
+    font-size: 1.3rem;
+    font-weight: 400;
+  }
+  .home-section-heading > a {
+    color: #a1a8b3;
+    font-size: 0.9rem;
+  }
+  .home-post-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 639px) {
+    .home {
+      padding-top: 0.75rem;
+    }
+    .home-hero {
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+      margin-bottom: 2rem;
+    }
+    .home-hero .home-motto {
+      margin-top: 1rem;
+      font-size: 1rem;
+    }
+    .home-identity {
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .home-hero .home-name {
+      font-size: clamp(2.2rem, 11vw, 3.6rem);
+    }
+    .home-avatar {
+      width: 4.5rem;
+      height: 4.5rem;
+    }
+  }
+</style>

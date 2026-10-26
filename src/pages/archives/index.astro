@@ -28,12 +28,12 @@ const meta = {
       <h1 class='mb-6 text-3xl font-medium'>
         Archives
         <span class='text-base font-normal text-muted-foreground'>
-          — {allPosts.length} posts / {allNotes.length} notes
+          — {allPosts.length} 篇文章 / {allNotes.length} 篇 Life
         </span>
       </h1>
     </div>
 
-    {allEntries.length === 0 && <p>No posts or notes yet.</p>}
+    {allEntries.length === 0 && <p>还没有文章或 Life 内容。</p>}
 
     <section id='content' class='animate' aria-label='Archive entry list'>
       {

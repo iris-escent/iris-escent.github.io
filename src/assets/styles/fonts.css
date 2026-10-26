@@ -1,0 +1,15 @@
+@font-face {
+  font-family: 'WindSong';
+  src: url('/fonts/windsong-regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playwrite US Trad';
+  src: url('/fonts/playwrite-us-trad-variable.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 100 400;
+  font-display: swap;
+}

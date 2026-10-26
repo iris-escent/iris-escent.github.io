@@ -1,16 +1,20 @@
 ---
 import links from 'public/links.json'
 
-import PageLayout from '@/layouts/CommonPage.astro'
+import { Button } from 'astro-pure/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
 import FriendList from '@/components/links/FriendList.astro'
 
 const { friends } = links
-// const linksConf = config.integ.links 
-// const linkEditPage = 'https://github.com/iris-escent/iris-escent.github.io/blob/main/public/links.json'
 ---
 
-<PageLayout title='Links' >
-  <p>They're sorted randomly.</p>
-  <FriendList list={friends[0]} />
-  
+<PageLayout meta={{ title: 'Links' }}>
+  <Button title='Back' href='/' variant='back' />
+  <main class='mt-6 lg:mt-10'>
+    <h1 id='content-header' class='mb-6 text-3xl font-medium animate'>Links</h1>
+    <div id='content' class='animate'>
+      <p class='mb-6 text-muted-foreground'>They're sorted randomly.</p>
+      <FriendList list={friends[0]} />
+    </div>
+  </main>
 </PageLayout>

@@ -112,7 +112,7 @@ span.katex-display {
   }
 }
 .dark {
-  .astro-code pre span {
+  .astro-code:not(.reading-panel .astro-code) pre span {
     /* biome-ignore lint/complexity/noImportantStyles: this is to cover the declaimed style */
     color: var(--shiki-dark) !important;
   }

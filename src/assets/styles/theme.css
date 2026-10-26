@@ -1,0 +1,94 @@
+/* Night shell and the matching palette for Markdown reading. */
+html[data-site-theme='night'] {
+  color-scheme: dark;
+  --background: 0 0% 3%;
+  --foreground: 0 0% 93%;
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 93%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 93%;
+  --primary: 0 0% 78%;
+  --primary-foreground: 0 0% 6%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 88%;
+  --muted: 0 0% 10%;
+  --muted-foreground: 0 0% 68%;
+  --accent: 0 0% 13%;
+  --accent-foreground: 0 0% 93%;
+  --border: 0 0% 17%;
+  --input: 0 0% 17%;
+  --ring: 0 0% 78%;
+  --grid-color: rgba(255, 255, 255, 0.022);
+  --grid-size: 48px;
+}
+
+body {
+  isolation: isolate;
+}
+body[data-background='grid'] {
+  --background: 0 0% 4%;
+  --grid-size: 24px;
+  --grid-color: hsl(0 0% 20% / 0.2);
+}
+#main-container {
+  position: relative;
+  z-index: 1;
+}
+#main-container > footer {
+  margin-top: 5rem;
+}
+
+.reading-panel {
+  color-scheme: dark;
+  --background: 0 0% 4%;
+  --foreground: 0 0% 88%;
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 88%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 88%;
+  --primary: 0 0% 78%;
+  --primary-foreground: 0 0% 6%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 88%;
+  --muted: 0 0% 10%;
+  --muted-foreground: 0 0% 77%;
+  --accent: 0 0% 13%;
+  --accent-foreground: 0 0% 93%;
+  --border: 0 0% 20%;
+  --input: 0 0% 20%;
+  --ring: 0 0% 78%;
+  --h3-color: 90 85% 40%;
+  --un-default-border-color: hsl(var(--border) / 1);
+  min-width: 0;
+  padding: 1.5rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: hsl(var(--foreground));
+}
+
+html[data-site-theme='night'] .reading-panel .astro-code pre span {
+  color: var(--shiki-dark, inherit) !important;
+}
+
+.reading-panel img {
+  max-width: 100%;
+}
+.reading-panel table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.reading-panel .reading-bottom {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid hsl(var(--border));
+}
+
+@media (max-width: 639px) {
+  .reading-panel {
+    padding: 0.75rem 0;
+  }
+  .reading-panel h1 {
+    overflow-wrap: anywhere;
+  }
+}

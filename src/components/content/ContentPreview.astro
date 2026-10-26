@@ -9,34 +9,50 @@ type WritingEntry = CollectionEntry<'blog'> | CollectionEntry<'notes'>
 interface Props {
   post: WritingEntry
   detailed?: boolean
+  simple?: boolean
   class?: string
 }
 
-const { post, detailed = false, class: className } = Astro.props
+const { post, detailed = false, simple = false, class: className } = Astro.props
 const { collection, data, id } = post
 const { remarkPluginFrontmatter } = await render(post)
 const postDate = data.updatedDate ?? data.publishDate
 const href = `/${collection}/${id}`
-const typeLabel = collection === 'blog' ? 'Blog' : 'Note'
+const typeLabel = collection === 'blog' ? 'Blog' : 'Life'
 ---
 
-<li class={cn('content-preview', className)}>
+<li class={cn('content-preview', simple && 'content-preview--simple', className)}>
   <a
     class={cn(
-      'block w-full relative group rounded-2xl border bg-background transition-colors ease-in-out px-5 py-2.5 hover:bg-muted hover:text-primary',
+      'entry-card block w-full relative group rounded-2xl border bg-background transition-colors ease-in-out px-5 py-2.5 hover:bg-muted hover:text-primary',
+      simple && 'entry-card--simple',
       detailed && 'max-sm:px-4 sm:py-5'
     )}
     href={href}
     data-astro-prefetch
   >
-    <div class={cn('relative flex flex-col gap-1', !detailed && 'sm:flex-row sm:items-center')}>
-      <div class='flex min-w-[95px] items-center gap-2 text-xs text-muted-foreground'>
+    <div
+      class={cn(
+        'relative flex flex-col gap-1',
+        !detailed && !simple && 'sm:flex-row sm:items-center'
+      )}
+    >
+      <div class='entry-meta flex min-w-[95px] items-center gap-2 text-xs text-muted-foreground'>
         <FormattedDate date={postDate} />
-        <span class='rounded-full bg-muted px-2 py-0.5'>{typeLabel}</span>
+        {
+          simple ? (
+            <span class='flex items-center gap-1'>
+              <Icon name='time' class='size-4' />
+              {remarkPluginFrontmatter.minutesRead}
+            </span>
+          ) : (
+            <span class='rounded-full bg-muted px-2 py-0.5'>{typeLabel}</span>
+          )
+        }
       </div>
 
       <div class='flex flex-grow justify-between gap-4'>
-        <div class={cn(detailed && 'font-medium')}>
+        <div class={cn('entry-title', (detailed || simple) && 'font-medium')}>
           {data.draft && <span class='text-red-500'>(Draft) </span>}
           {data.title}
         </div>
@@ -102,3 +118,27 @@ const typeLabel = collection === 'blog' ? 'Blog' : 'Note'
     </div>
   </a>
 </li>
+
+<style>
+  .entry-card {
+    overflow: hidden;
+  }
+  .entry-card--simple {
+    padding: 1.35rem 0.5rem;
+    border: 0;
+    border-bottom: 1px solid #ffffff12;
+    border-radius: 0.3rem;
+    background: transparent;
+  }
+  .entry-card--simple .entry-meta {
+    margin-bottom: 0.3rem;
+    font-size: 0.8rem;
+  }
+  .entry-card--simple .entry-title {
+    font-size: 1.1rem;
+    line-height: 1.65;
+  }
+  .entry-card--simple:hover {
+    background: #ffffff04;
+  }
+</style>

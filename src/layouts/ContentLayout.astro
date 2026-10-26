@@ -10,146 +10,191 @@ interface Props {
   meta: SiteMeta
   highlightColor?: string
   back?: string
+  showSidebar?: boolean
 }
 
-const { meta, highlightColor, back = '/', ...props } = Astro.props
+const {
+  meta,
+  highlightColor,
+  back = '/',
+  showSidebar = Astro.slots.has('sidebar'),
+  ...props
+} = Astro.props
 ---
 
-<PageLayout {meta} {highlightColor} {...props}>
-  <Button title='Back' href={back} variant='back' />
-  <main class='mt-6 items-start gap-x-10 md:flex'>
-    {/* Sidebar */}
-    <aside
-      class='animate top-20 min-w-48 basis-60 overflow-y-scroll max-md:hidden z-40 fixed md:sticky md:order-2 lg:shrink-0 max-md:border max-md:px-4 max-md:py-3 max-md:bg-muted max-md:rounded-xl'
-      style='height:calc(100vh - 7rem);'
-      id='sidebar'
-    >
-      <slot name='sidebar' />
-    </aside>
-    <div
-      id='sidebar-shade'
-      class='fixed top-0 start-0 w-full h-full'
-      style='display:none;background-color:#00000091;z-index:31'
-    >
-    </div>
-
-    <article class='min-w-0 grow'>
-      {/* Content header */}
-      <div id='content-header' class='animate'>
-        <slot name='header' />
-      </div>
-
-      {/* Content */}
+<PageLayout {meta} {highlightColor} showStardust={false} {...props}>
+  <div class='reading-back'><Button title='Back' href={back} variant='back' /></div>
+  <main class:list={['reading-layout', { 'has-sidebar': showSidebar }]}>
+    {
+      showSidebar && (
+        <aside class='reading-sidebar' id='sidebar' aria-label='文章目录' tabindex='-1'>
+          <button class='reading-sidebar-close' aria-label='关闭目录'>
+            <span aria-hidden='true'>×</span>
+          </button>
+          <slot name='sidebar' />
+          <slot name='bottom-sidebar' />
+        </aside>
+      )
+    }
+    <div id='sidebar-shade' aria-hidden='true'></div>
+    <article class='reading-panel'>
+      <div id='content-header' class='animate'><slot name='header' /></div>
       <div
         id='content'
-        class={cn(
-          'max-w-none animate mt-8 md:min-w-[45ch] overflow-x-hidden',
-          integ.typography.class
-        )}
+        class={cn('max-w-none animate mt-8 min-w-0 overflow-x-hidden', integ.typography.class)}
       >
         <slot />
       </div>
+      {
+        Astro.slots.has('bottom') && (
+          <div class='reading-bottom text-muted-foreground'>
+            <slot name='bottom' />
+          </div>
+        )
+      }
     </article>
   </main>
 
-  <div class='bottom mt-6 items-start gap-x-10 md:flex'>
-    {/* Bottom */}
-    <div class='flex-1 text-muted-foreground md:min-w-[50ch]'>
-      <slot name='bottom' />
-    </div>
-    <div class='min-w-48 basis-60'>
-      <slot name='bottom-sidebar' />
-    </div>
-  </div>
-
   <BackToTop header='content-header' content='content'>
-    <button
-      slot='other-icons'
-      aria-label='Toggle sidebar'
-      class='size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 md:hidden sm:size-12'
-      id='sidebar-btn'
-    >
-      <Icon name='list' />
-    </button>
+    {
+      showSidebar && (
+        <button
+          slot='other-icons'
+          aria-label='Toggle sidebar'
+          aria-controls='sidebar'
+          aria-expanded='false'
+          class='size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 sm:size-12'
+          id='sidebar-btn'
+        >
+          <Icon name='list' />
+        </button>
+      )
+    }
   </BackToTop>
 </PageLayout>
 
 <script>
-  // Toggle sidebar visibility on button click
-  const sidebarButton = document.getElementById('sidebar-btn')
+  const toggle = document.getElementById('sidebar-btn')
   const sidebar = document.getElementById('sidebar')
-  const sidebarShade = document.getElementById('sidebar-shade') as HTMLElement
-
-  if (sidebarShade) {
-    sidebarShade.addEventListener('click', () => {
-      toggleSidebar()
-    })
+  const shade = document.getElementById('sidebar-shade')
+  const setOpen = (open: boolean) => {
+    sidebar?.classList.toggle('show', open)
+    if (shade) shade.style.display = open ? 'block' : 'none'
+    toggle?.setAttribute('aria-expanded', String(open))
+    document.documentElement.style.overflow = open ? 'hidden' : ''
+    if (open) sidebar?.focus()
   }
-
-  function toggleSidebar() {
-    if (sidebar && sidebar.classList.contains('show')) {
-      sidebar.classList.remove('show')
-      sidebarShade.style.display = 'none'
-    } else if (sidebar) {
-      sidebar.classList.add('show')
-      sidebarShade.style.display = 'block'
+  toggle?.addEventListener('click', () => setOpen(!sidebar?.classList.contains('show')))
+  shade?.addEventListener('click', () => setOpen(false))
+  sidebar?.querySelector('.reading-sidebar-close')?.addEventListener('click', () => {
+    setOpen(false)
+    toggle?.focus()
+  })
+  sidebar
+    ?.querySelectorAll('a')
+    .forEach((link) => link.addEventListener('click', () => setOpen(false)))
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && sidebar?.classList.contains('show')) {
+      setOpen(false)
+      toggle?.focus()
     }
-  }
-
-  sidebarButton?.addEventListener('click', () => {
-    toggleSidebar()
+  })
+  window.matchMedia('(min-width: 1280px)').addEventListener('change', (event) => {
+    if (event.matches) setOpen(false)
   })
 </script>
+
 <style>
-  @media (min-width: 769px) {
+  .reading-layout {
+    width: min(100%, 56rem);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    margin-top: 1.5rem;
+  }
+  .reading-back {
+    width: min(100%, 56rem);
+    margin-inline: auto;
+  }
+  .reading-layout > .reading-panel {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+  }
+  .reading-sidebar {
+    --toc-width: clamp(10rem, calc((100vw - 56rem) / 2 - 2rem), 15rem);
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    width: var(--toc-width);
+    margin-left: calc(-1 * var(--toc-width) - 1rem);
+    position: sticky;
+    z-index: 2;
+    top: 5.5rem;
+    max-height: calc(100dvh - 8rem);
+    min-width: 0;
+    overflow-y: auto;
+    padding: 1rem 0;
+    font-size: 0.9rem;
+  }
+  .reading-sidebar-close {
+    display: none;
+  }
+  #sidebar-shade {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: #0009;
+    backdrop-filter: blur(3px);
+  }
+  @media (max-width: 1279px) {
+    .reading-layout,
+    .has-sidebar {
+      display: block;
+    }
+    .reading-sidebar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      margin: 0;
+      z-index: 60;
+      width: min(82vw, 21rem);
+      height: 100dvh;
+      max-height: none;
+      padding: 4rem 1.5rem 2rem;
+      border-right: 1px solid #ffffff16;
+      border-radius: 0 1rem 1rem 0;
+      background: rgba(0, 0, 0, 0.92);
+      box-shadow: 16px 0 50px #0005;
+    }
+    .reading-sidebar.show {
+      display: block;
+      opacity: 1;
+      animation: none;
+    }
+    .reading-sidebar-close {
+      display: flex;
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      align-items: center;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border: 1px solid #ffffff20;
+      border-radius: 0.6rem;
+      font-size: 1.6rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    #sidebar-btn {
+      display: none;
+    }
     #sidebar-shade {
       display: none !important;
-    }
-  }
-  @media (max-width: 769px) {
-    aside.show {
-      display: block !important;
-      opacity: 1;
-    }
-
-    @keyframes fade-in-side {
-      0% {
-        transform: translateX(50%);
-        opacity: 0;
-      }
-      100% {
-        transform: translateX(0);
-        opacity: 1;
-      }
-    }
-    @keyframes fade-in {
-      0% {
-        opacity: 0;
-      }
-      100% {
-        opacity: 1;
-      }
-    }
-    aside {
-      animation: 300ms fade-in-side !important;
-      animation-fill-mode: forwards;
-      right: 0;
-      top: 0 !important;
-      height: 100vh !important;
-      min-width: 40vw !important;
-      max-width: 75vw !important;
-      border-top-right-radius: 0 !important;
-      border-bottom-right-radius: 0 !important;
-      padding-top: 1.5rem !important;
-      padding-bottom: 1.5rem !important;
-    }
-    #sidebar-shade {
-      animation: 300ms fade-in;
-    }
-  }
-  @media (max-width: 640px) {
-    aside {
-      min-width: 55vw !important;
     }
   }
 </style>
