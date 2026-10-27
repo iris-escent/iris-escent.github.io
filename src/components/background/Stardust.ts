@@ -1,5 +1,5 @@
 /** Shared ambient stars with local cursor-driven currents. */
-export function startStardust(canvas: HTMLCanvasElement) {
+export function startStardust(canvas: HTMLCanvasElement, monochrome = false) {
   const context = canvas.getContext('2d')
   if (!context) return () => {}
   const events = new AbortController()
@@ -71,7 +71,7 @@ export function startStardust(canvas: HTMLCanvasElement) {
         dy: Math.sin(angle) * speed,
         vx: 0,
         vy: 0,
-        image: sprites[color]
+        image: sprites[monochrome ? 0 : color]
       }
     })
   }

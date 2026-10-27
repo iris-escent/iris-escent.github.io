@@ -1,0 +1,60 @@
+---
+import { Icon } from 'astro-pure/user'
+import config from '@/site-config'
+---
+
+<footer class='site-footer'>
+  <div class='footer-info'>
+    <a href='https://icp.gov.moe/?keyword=20260264' target='_blank' rel='noopener noreferrer'
+      >萌ICP备20260264号</a
+    >
+    <span>{config.footer.year} {config.author}</span>
+  </div>
+  <div class='footer-social'>
+    <a href='https://github.com/iris-escent/iris-escent.github.io' aria-label='GitHub'
+      ><Icon name='github' /></a
+    >
+    <a href='/rss.xml' aria-label='RSS 文章订阅' title='RSS 文章订阅'><Icon name='rss' /></a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin: 5rem 0 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #ffffff16;
+    color: #999;
+    font-size: 0.85rem;
+  }
+  .footer-info,
+  .footer-social {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .footer-info a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .footer-social a {
+    display: flex;
+    padding: 0.3rem;
+  }
+  a:hover {
+    color: #eee;
+  }
+  @media (max-width: 639px) {
+    .site-footer {
+      flex-direction: column;
+    }
+    .footer-info {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+  }
+</style>
