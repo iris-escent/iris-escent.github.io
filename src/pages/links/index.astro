@@ -1,20 +1,4 @@
 ---
-import links from 'public/links.json'
-
-import { Button } from 'astro-pure/user'
-import PageLayout from '@/layouts/BaseLayout.astro'
-import FriendList from '@/components/links/FriendList.astro'
-
-const { friends } = links
+// Keep old bookmarks working after Links becomes About.
+return Astro.redirect('/about', 301)
 ---
-
-<PageLayout meta={{ title: 'Links' }}>
-  <Button title='Back' href='/' variant='back' />
-  <main class='mt-6 lg:mt-10'>
-    <h1 id='content-header' class='mb-6 text-3xl font-medium animate'>Links</h1>
-    <div id='content' class='animate'>
-      <p class='mb-6 text-muted-foreground'>They're sorted randomly.</p>
-      <FriendList list={friends[0]} />
-    </div>
-  </main>
-</PageLayout>

@@ -1,0 +1,298 @@
+---
+import settings from '../../data/about-puzzle.json'
+import { margin, pieces, size, viewSize, type PieceConfig } from './puzzle'
+
+const config = settings as Record<string, PieceConfig>
+---
+
+<div class='portrait-stage'>
+  <svg
+    class='portrait'
+    viewBox={`-${margin} -${margin} ${viewSize} ${viewSize}`}
+    role='img'
+    aria-labelledby='portrait-title portrait-description'
+  >
+    <title id='portrait-title'>我的构成</title>
+    <desc id='portrait-description'
+      >由头像外轮廓组成的星尘剪影，大小错落的明暗拼图在边缘散入星空。</desc
+    >
+    <defs>
+      <image
+        id='portrait-image'
+        href='/images/about/portrait-stardust.webp'
+        width={size}
+        height={size}
+        preserveAspectRatio='xMidYMid meet'
+      />
+      <mask
+        id='portrait-alpha'
+        mask-type='alpha'
+        x='-25'
+        y='-25'
+        width={size + 50}
+        height={size + 50}
+        maskUnits='userSpaceOnUse'><use href='#portrait-image'></use></mask
+      >
+      <linearGradient id='silhouette-light' x1='0' y1='0' x2='0.85' y2='1'>
+        <stop offset='0' stop-color='#858585'></stop>
+        <stop offset='0.38' stop-color='#ededed'></stop>
+        <stop offset='1' stop-color='#6a6a6a'></stop>
+      </linearGradient>
+      <pattern id='silhouette-grain' width='96' height='96' patternUnits='userSpaceOnUse'>
+        {
+          Array.from({ length: 1500 }, (_, i) => {
+            // Deterministic stardust, without retaining any face or hair linework.
+            const random = (n: number) => {
+              const v = Math.sin(n * 127.1 + 311.7) * 43758.5453
+              return v - Math.floor(v)
+            }
+            return (
+              <circle
+                cx={random(i + 1) * 96}
+                cy={random(i + 2001) * 96}
+                r={0.11 + random(i + 4001) * 0.38}
+                fill='white'
+                opacity={0.2 + random(i + 6001) * 0.8}
+              />
+            )
+          })
+        }
+      </pattern>
+      {
+        pieces.map((piece) => (
+          <clipPath id={`clip-${piece.id}`}>
+            <path d={piece.path} />
+          </clipPath>
+        ))
+      }
+    </defs>
+    {
+      pieces.map((piece, index) => {
+        const item = config[piece.id] ?? {}
+        return (
+          <g
+            class:list={['puzzle-piece', { 'is-dark': item.lit === false }]}
+            data-piece={piece.id}
+            data-lit={item.lit !== false}
+            style={`--delay:-${index * 0.73}s;--duration:${8 + (index % 5)}s;--origin:${piece.x + piece.width / 2}px ${piece.y + piece.height / 2}px`}
+          >
+            <g class='piece-float'>
+              <g clip-path={`url(#clip-${piece.id})`}>
+                <g class='piece-ink' mask='url(#portrait-alpha)'>
+                  <rect width={size} height={size} fill='url(#silhouette-light)' opacity='.37' />
+                  <rect width={size} height={size} fill='url(#silhouette-grain)' />
+                </g>
+                {item.image && (
+                  <image
+                    class='piece-photo'
+                    href={item.image}
+                    x={piece.x - 18}
+                    y={piece.y - 18}
+                    width={piece.width + 36}
+                    height={piece.height + 36}
+                    preserveAspectRatio='xMidYMid slice'
+                    mask='url(#portrait-alpha)'
+                  />
+                )}
+                <path class='piece-seam' d={piece.path} mask='url(#portrait-alpha)' />
+              </g>
+              <path class='piece-hit' d={piece.path} aria-label={`拼图 ${piece.id}`} />
+            </g>
+          </g>
+        )
+      })
+    }
+  </svg>
+  <canvas class='edge-dust' aria-hidden='true'></canvas>
+</div>
+{
+  import.meta.env.DEV && (
+    <aside class='puzzle-editor' hidden>
+      <p>
+        拼图编辑 · <span data-selected>先点选一块拼图</span>
+      </p>
+      <label>
+        替换图片{' '}
+        <input data-picture type='file' accept='image/png,image/jpeg,image/webp' disabled />
+      </label>
+      <label>
+        <input data-lit-toggle type='checkbox' checked disabled /> 点亮
+      </label>
+      <label>
+        图片说明 <input data-label type='text' maxlength='80' disabled />
+      </label>
+      <div>
+        <>
+          <button data-save disabled>
+            保存
+          </button>
+          <button data-remove disabled>
+            移除图片
+          </button>
+        </>
+      </div>
+      <p data-status aria-live='polite'>
+        保存会更新本地仓库，提交推送后才会上线。
+      </p>
+    </aside>
+  )
+}
+<script>
+  import { initPortrait } from './portrait'
+
+  initPortrait()
+</script>
+<style>
+  .portrait-stage {
+    position: relative;
+    width: 1800px;
+    min-width: 0;
+    max-width: 100%;
+    margin-inline: auto;
+    aspect-ratio: 1;
+    mask-image: linear-gradient(black 0%, black 68%, transparent 100%);
+  }
+  .portrait {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .puzzle-piece {
+    transform-origin: var(--origin);
+  }
+  .piece-float {
+    transform-origin: var(--origin);
+    animation: piece-drift var(--duration) ease-in-out var(--delay) infinite alternate;
+  }
+  .piece-ink {
+    opacity: 0.95;
+    transition: opacity 0.7s;
+  }
+  .is-dark .piece-ink {
+    opacity: 0.1;
+  }
+  .piece-photo {
+    opacity: 0.9;
+  }
+  .is-dark .piece-photo {
+    opacity: 0.12;
+  }
+  .piece-seam {
+    fill: none;
+    stroke: #080808;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .piece-hit {
+    fill: transparent;
+    pointer-events: all;
+    outline: none;
+    box-shadow: none;
+  }
+  .piece-hit:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  :global(body[data-editing]) .piece-hit:focus-visible {
+    stroke: #aaa;
+    stroke-width: 1.2;
+  }
+  .puzzle-piece.is-hovered .piece-ink {
+    opacity: 1;
+  }
+  .puzzle-piece.is-hovered .piece-seam {
+    stroke: #777;
+    stroke-width: 1.15;
+  }
+  .puzzle-piece.is-hovered {
+    filter: drop-shadow(0 4px 5px #000b) drop-shadow(0 0 3px #ffffff25);
+  }
+  :global(body[data-editing]) .piece-hit {
+    pointer-events: all;
+    cursor: pointer;
+  }
+  :global(body[data-editing]) .piece-float {
+    animation: none;
+  }
+  :global(body[data-editing]) .puzzle-piece:hover .piece-hit {
+    fill: #ffffff15;
+    stroke: #ffffff80;
+    stroke-width: 1;
+  }
+  :global(body[data-editing]) .puzzle-piece.is-selected .piece-hit {
+    fill: #ffffff18;
+    stroke: white;
+    stroke-width: 1.5;
+  }
+  .edge-dust {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .puzzle-editor {
+    position: fixed;
+    z-index: 20;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    width: min(320px, calc(100vw - 2.5rem));
+    padding: 1rem;
+    background: #080808ee;
+    border: 1px solid #ffffff30;
+    border-radius: 14px;
+    font-size: 13px;
+    color: #ccc;
+  }
+  .puzzle-editor[hidden] {
+    display: none;
+  }
+  .puzzle-editor label {
+    display: block;
+    margin: 0.8rem 0;
+  }
+  .puzzle-editor input[type='text'] {
+    width: 100%;
+    border-bottom: 1px solid #ffffff35;
+    background: transparent;
+  }
+  .puzzle-editor button {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid #ffffff40;
+    border-radius: 5px;
+    margin-right: 0.5rem;
+  }
+  .puzzle-editor button:disabled {
+    opacity: 0.35;
+  }
+  [data-status] {
+    margin-top: 0.75rem;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  @keyframes piece-drift {
+    from {
+      transform: translate(-0.45px, 0.5px) rotate(-0.12deg);
+    }
+    to {
+      transform: translate(0.5px, -0.65px) rotate(0.12deg);
+    }
+  }
+  @media (max-width: 639px) {
+    .portrait-stage {
+      position: relative;
+      top: auto;
+      left: auto;
+      transform: none;
+      width: 100%;
+      max-width: 640px;
+      mask-image: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .piece-float {
+      animation: none;
+    }
+  }
+</style>

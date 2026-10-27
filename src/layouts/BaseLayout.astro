@@ -1,9 +1,10 @@
 ---
-import { Footer, ThemeProvider } from 'astro-pure/components/basic'
+import { ThemeProvider } from 'astro-pure/components/basic'
 import type { SiteMeta } from 'astro-pure/types'
 import Stardust from '@/components/background/Stardust.astro'
 import BaseHead from '@/components/BaseHead.astro'
 import PageLoader from '@/components/PageLoader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
 import SiteHeader from '@/components/SiteHeader.astro'
 import config from '@/site-config'
 
@@ -58,7 +59,7 @@ const {
       <div class='flex-1 w-full'>
         <slot />
       </div>
-      <Footer />
+      <SiteFooter />
     </div>
 
     {/* Set highlight color */}
