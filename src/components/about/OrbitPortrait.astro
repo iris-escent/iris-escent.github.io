@@ -1,0 +1,127 @@
+---
+import OrbitConstellation from './OrbitConstellation.astro'
+import portrait from './portrait-paths.json'
+
+const silhouette =
+  'M749 86C991 36 1208 110 1238 290C1295 363 1319 535 1300 670C1300 808 1205 870 1150 937H631C603 858 510 819 489 758C455 683 470 609 531 488C561 415 575 331 606 276C617 208 664 132 749 86Z'
+const random = (n: number) => {
+  const v = Math.sin(n * 127.1 + 311.7) * 43758.5453
+  return v - Math.floor(v)
+}
+const grain = Array.from({ length: 2600 }, (_, i) => ({
+  x: 475 + random(i + 1) * 830,
+  y: 82 + random(i + 4001) * 855,
+  r: 0.25 + random(i + 8001) * 0.8,
+  a: 0.08 + random(i + 12001) * 0.42
+}))
+---
+
+<div class='orbit-scene'>
+  <canvas class='orbit-back' aria-hidden='true'></canvas>
+  <svg
+    class='portrait-vector'
+    viewBox='0 0 1678 937'
+    role='img'
+    aria-label='发光的卷发女孩抱着小猫，静止在环绕流动的星圈之间'
+  >
+    <defs>
+      <filter id='subject-feather' x='-15%' y='-15%' width='130%' height='130%'>
+        <feGaussianBlur stdDeviation='18' />
+      </filter>
+      <mask id='subject-shape' maskUnits='userSpaceOnUse' x='0' y='0' width='1678' height='937'>
+        <path d={silhouette} fill='white' filter='url(#subject-feather)' />
+      </mask>
+      <linearGradient id='subject-grain' x1='0' y1='0' x2='.7' y2='1'>
+        <stop stop-color='#ddd8d2' stop-opacity='.75'></stop>
+        <stop offset='1' stop-color='#ddd8d2' stop-opacity='.08'></stop>
+      </linearGradient>
+    </defs>
+    <g mask='url(#subject-shape)' fill='url(#subject-grain)'>
+      {grain.map((p) => <circle cx={p.x} cy={p.y} r={p.r} opacity={p.a} />)}
+    </g>
+    <g class='line-halo' fill='#fff4e9' opacity='.24' fill-rule='evenodd'>
+      {portrait.layers[0].map((d) => <path d={d} />)}
+    </g>
+    <g class='line-mid' fill='#fff5e9' opacity='.72' fill-rule='evenodd'>
+      {portrait.layers[1].map((d) => <path d={d} />)}
+    </g>
+    <g class='line-light' fill='#fffdf8' fill-rule='evenodd'>
+      {portrait.layers[2].map((d) => <path d={d} />)}
+    </g>
+    <g class='line-warm' fill='#f0bb91' opacity='.65' fill-rule='evenodd'>
+      {portrait.warm.map((d) => <path d={d} />)}
+    </g>
+  </svg>
+  <canvas class='orbit-front' aria-hidden='true'></canvas>
+  <OrbitConstellation />
+</div>
+<script>
+  import { initOrbitDust } from './orbit-dust'
+
+  const scene = document.querySelector<HTMLElement>('.orbit-scene')
+  if (scene) initOrbitDust(scene)
+</script>
+<style>
+  .orbit-scene {
+    --friends-backdrop-opacity: 0.055;
+    position: relative;
+    flex: 0 0 auto;
+    width: min(1350px, 90%);
+    aspect-ratio: 1678 / 937;
+  }
+  .portrait-vector {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transition:
+      opacity 650ms ease,
+      filter 650ms ease,
+      transform 850ms ease;
+  }
+  .orbit-back,
+  .orbit-front {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .orbit-back {
+    z-index: 1;
+  }
+  .orbit-front {
+    z-index: 3;
+  }
+  .orbit-back,
+  .orbit-front {
+    transition: opacity 650ms ease;
+  }
+  .orbit-scene[data-friends-open] .portrait-vector {
+    opacity: var(--friends-backdrop-opacity);
+    filter: blur(1px);
+    transform: scale(0.97);
+  }
+  .orbit-scene[data-friends-open] .orbit-back,
+  .orbit-scene[data-friends-open] .orbit-front {
+    opacity: var(--friends-backdrop-opacity);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .portrait-vector,
+    .orbit-back,
+    .orbit-front {
+      transition: none;
+    }
+  }
+  .line-halo {
+    filter: drop-shadow(0 0 2px #fff5db);
+  }
+  .line-light {
+    filter: drop-shadow(0 0 1.3px #fff6e7);
+  }
+  .line-warm {
+    filter: drop-shadow(0 0 3px #d6a17c);
+  }
+</style>

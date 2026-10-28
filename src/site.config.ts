@@ -51,7 +51,7 @@ export const theme: ThemeUserConfig = {
       { title: 'Blog', link: '/blog' },
       // Projects 暂不展示；页面源码保留在 src/pages/projects。
       // { title: 'Projects', link: '/projects' },
-      { title: 'Life', link: '/notes' },
+      { title: 'Life', link: '/life' },
       { title: 'About', link: '/about' }
     ]
   },

@@ -1,0 +1,34 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+
+const meta = { title: 'Spirits', description: '电影、音乐与精神角落' }
+---
+
+<BaseLayout {meta}>
+  <main class='spirits-page'>
+    <a href='/about' class='back'>← 返回星环</a>
+    <h1>spirits</h1>
+    <p>电影 / 音乐</p>
+  </main>
+</BaseLayout>
+<style>
+  .spirits-page {
+    padding: 5rem 0 8rem;
+  }
+  .back {
+    color: #aaa;
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+  h1 {
+    margin: 4rem 0 1rem;
+    font:
+      400 clamp(3rem, 8vw, 6rem)/1.2 'Mrs Saint Delafield',
+      cursive;
+    color: #e7ceb0;
+  }
+  p {
+    color: #999;
+    letter-spacing: 0.2em;
+  }
+</style>

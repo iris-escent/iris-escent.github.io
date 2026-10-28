@@ -26,13 +26,15 @@ if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
           <h1 class='home-name'>{config.author}</h1>
           <p class='home-motto'>I am rooted, but I flow.</p>
         </div>
-        <Image
-          src={images[imagePath]()}
-          alt={config.logo.alt || 'Iridescent avatar'}
-          class='home-avatar'
-          loading='eager'
-          fetchpriority='high'
-        />
+        <a class='home-avatar-link' href='/about' aria-label='关于我'>
+          <Image
+            src={images[imagePath]()}
+            alt={config.logo.alt || 'Iridescent avatar'}
+            class='home-avatar'
+            loading='eager'
+            fetchpriority='high'
+          />
+        </a>
       </div>
     </section>
 
@@ -95,6 +97,15 @@ if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
     line-height: 1;
     letter-spacing: 0;
     color: #e2e4e9;
+  }
+  .home-avatar-link {
+    display: block;
+    flex: 0 0 auto;
+    border-radius: 0.5rem;
+  }
+  .home-avatar-link:focus-visible {
+    outline: 1px solid #e2e4e9;
+    outline-offset: 5px;
   }
   .home-avatar {
     flex: 0 0 auto;

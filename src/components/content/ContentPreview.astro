@@ -17,15 +17,15 @@ const { post, detailed = false, simple = false, class: className } = Astro.props
 const { collection, data, id } = post
 const { remarkPluginFrontmatter } = await render(post)
 const postDate = data.updatedDate ?? data.publishDate
-const href = `/${collection}/${id}`
+const href = `/${collection === 'notes' ? 'life' : collection}/${id}`
 const typeLabel = collection === 'blog' ? 'Blog' : 'Life'
 ---
 
 <li class={cn('content-preview', simple && 'content-preview--simple', className)}>
   <a
     class={cn(
-      'entry-card block w-full relative group rounded-2xl border bg-background transition-colors ease-in-out px-5 py-2.5 hover:bg-muted hover:text-primary',
-      simple && 'entry-card--simple',
+      'entry-card block w-full relative group transition-colors ease-in-out hover:text-primary',
+      simple ? 'entry-card--simple' : 'rounded-2xl border bg-background px-5 py-2.5 hover:bg-muted',
       detailed && 'max-sm:px-4 sm:py-5'
     )}
     href={href}
@@ -127,7 +127,7 @@ const typeLabel = collection === 'blog' ? 'Blog' : 'Life'
     padding: 1.35rem 0.5rem;
     border: 0;
     border-bottom: 1px solid #ffffff12;
-    border-radius: 0.3rem;
+    border-radius: 0;
     background: transparent;
   }
   .entry-card--simple .entry-meta {

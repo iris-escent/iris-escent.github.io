@@ -111,7 +111,7 @@
   }
 
   [data-desktop-density='compact'] .post-timeline h3 {
-    font-size: 1.4rem;
+    font-size: 1.25rem;
   }
 
   [data-desktop-density='compact'] .timeline-count {
@@ -128,7 +128,7 @@
   }
 
   [data-desktop-density='compact'] .post-timeline time {
-    font-size: 0.9rem;
+    font-size: 0.82rem;
   }
 
   [data-desktop-density='compact'] .timeline-card {
