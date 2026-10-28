@@ -1,5 +1,5 @@
 /** Shared ambient stars with local cursor-driven currents. */
-export function startStardust(canvas: HTMLCanvasElement, monochrome = false) {
+export function startStardust(canvas: HTMLCanvasElement, monochrome = false, density = 1) {
   const context = canvas.getContext('2d')
   if (!context) return () => {}
   const events = new AbortController()
@@ -52,7 +52,7 @@ export function startStardust(canvas: HTMLCanvasElement, monochrome = false) {
     canvas.height = Math.floor(height * dpr)
     context.setTransform(dpr, 0, 0, dpr, 0, 0)
     const baseline = Math.min(Math.max(Math.round((width * height) / 5200), 65), 320)
-    stars = Array.from({ length: Math.round((baseline * 2) / 3) }, () => {
+    stars = Array.from({ length: Math.round((baseline * 2 * density) / 3) }, () => {
       const depth = 0.3 + Math.random() * 0.7
       const angle = Math.random() * Math.PI * 2
       const speed = (0.06 + Math.random() * 0.22) * depth

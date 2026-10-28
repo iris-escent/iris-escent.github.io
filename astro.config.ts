@@ -5,7 +5,6 @@ import { defineConfig } from 'astro/config'
 import rehypeKatex from 'rehype-katex'
 import remarkMath from 'remark-math'
 
-import aboutPuzzleEditor from './src/integrations/about-puzzle-editor'
 // Local integrations
 import rehypeAutolinkHeadings from './src/plugins/rehype-auto-link-headings.ts'
 // Shiki
@@ -98,7 +97,6 @@ export default defineConfig({
 
   // [Integrations]
   integrations: [
-    aboutPuzzleEditor(),
     // astro-pure will automatically add sitemap, mdx & unocss
     // sitemap(),
     // mdx(),

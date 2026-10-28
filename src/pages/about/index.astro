@@ -1,118 +1,86 @@
 ---
-import PuzzlePortrait from '@/components/about/PuzzlePortrait.astro'
+import OrbitPortrait from '@/components/about/OrbitPortrait.astro'
 import Stardust from '@/components/background/Stardust.astro'
 import BaseHead from '@/components/BaseHead.astro'
 
-import '@/assets/styles/global.css'
 import '@/assets/styles/fonts.css'
-import '@/assets/styles/app.css'
-import '@/assets/styles/theme.css'
 ---
 
 <html lang='zh-CN' data-site-theme='night'>
   <head>
-    <BaseHead title='About · 我的构成' description='一些被点亮的碎片，慢慢组成我。' />
+    <BaseHead title='About · Iris' description='I am rooted, but I flow.' />
     <meta name='theme-color' content='#080808' />
   </head>
-  <body class='about-world'>
-    <Stardust monochrome />
+  <body>
+    <Stardust monochrome density={1.8} />
     <a class='about-home' href='/' aria-label='返回首页'>iris's links</a>
-    <main aria-label='我的构成'><PuzzlePortrait /></main>
+    <main aria-label='Iris 的星空肖像'><OrbitPortrait /></main>
   </body>
 </html>
-<script>
-  const home = document.querySelector<HTMLAnchorElement>('.about-home')
-  const desktop = matchMedia('(hover: hover) and (pointer: fine)')
-  const syncHomeSize = () => {
-    // Desktop page zoom changes the CSS viewport, but not the browser's outer width.
-    // Only this navigation control compensates; the artwork uses normal page zoom.
-    const scale =
-      desktop.matches && window.outerWidth > 0
-        ? Math.max(0.5, Math.min(4, window.innerWidth / window.outerWidth))
-        : 1
-    home?.style.setProperty('--home-ui-scale', String(scale))
-  }
-  syncHomeSize()
-  window.addEventListener('resize', syncHomeSize, { passive: true })
-  window.addEventListener('pageshow', syncHomeSize)
-  desktop.addEventListener('change', syncHomeSize)
-</script>
 <style>
   :global(astro-dev-toolbar) {
     display: none;
   }
-  .about-world {
-    margin: 0;
-    min-height: 100dvh;
-    background-color: #080808;
+  :global(html) {
+    background: #080808;
+    color-scheme: dark;
     overflow-x: clip;
   }
-  .about-home {
-    --home-font-size: 2.4rem;
-    --home-left: 2rem;
-    --home-top: 1.5rem;
-    position: fixed;
-    top: max(calc(var(--home-top) * var(--home-ui-scale, 1)), env(safe-area-inset-top));
-    left: max(calc(var(--home-left) * var(--home-ui-scale, 1)), env(safe-area-inset-left));
-    z-index: 10;
-    font:
-      400 calc(var(--home-font-size) * var(--home-ui-scale, 1))/1.2 'Mrs Saint Delafield',
-      'WindSong',
-      cursive;
-    color: #dedede;
-    text-decoration: none;
-    view-transition-name: site-brand;
-    animation: home-arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  .about-home:focus-visible {
-    outline: 1px solid white;
-    outline-offset: 8px;
+  :global(body) {
+    --grid-size: 48px;
+    --grid-width: 1px;
+    --grid-color: rgba(255, 255, 255, 0.022);
+    margin: 0;
+    min-height: 100svh;
+    background-color: #080808;
+    background-image:
+      linear-gradient(var(--grid-color) var(--grid-width), transparent var(--grid-width)),
+      linear-gradient(90deg, var(--grid-color) var(--grid-width), transparent var(--grid-width));
+    background-size: var(--grid-size) var(--grid-size);
+    overflow-x: clip;
   }
   main {
     position: relative;
     z-index: 1;
-    min-height: 100dvh;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    place-items: center;
-    padding: 6rem 1rem 2rem;
-    animation: portrait-arrive 1.8s ease both;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 1rem 1rem clamp(1.5rem, 4vw, 4rem);
   }
-  @keyframes portrait-arrive {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
+  .about-home {
+    position: fixed;
+    z-index: 10;
+    top: max(1.6rem, env(safe-area-inset-top));
+    left: max(2rem, env(safe-area-inset-left));
+    color: #eee;
+    font:
+      400 2.65rem/1.2 'Mrs Saint Delafield',
+      cursive;
+    text-decoration: none;
+    view-transition-name: site-brand;
+  }
+  .about-home:focus-visible {
+    outline: 1px solid #eee;
+    outline-offset: 6px;
+  }
+  @media (max-aspect-ratio: 4 / 3) {
+    main {
+      min-height: 100svh;
+      align-items: center;
+      padding: 1rem;
     }
   }
-  @keyframes home-arrive {
-    from {
-      opacity: 0;
-      transform: translate(20px, 8px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
+  @media (min-width: 1024px) {
+    :global(body) {
+      --grid-size: 40px;
     }
   }
   @media (max-width: 639px) {
     .about-home {
-      --home-left: 1.25rem;
-      --home-top: 1.25rem;
-      --home-font-size: 2.1rem;
-    }
-    main {
-      padding-top: 4rem;
-      mask-image: none;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    main,
-    .about-home {
-      animation: none;
+      top: 1.25rem;
+      left: 1.25rem;
+      font-size: 2.4rem;
     }
   }
 </style>

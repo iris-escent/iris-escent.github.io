@@ -1,19 +1,20 @@
 ---
 interface Props {
   monochrome?: boolean
+  density?: number
 }
-const { monochrome = false } = Astro.props
+const { monochrome = false, density = 1 } = Astro.props
 ---
 
 <div class='site-stardust' aria-hidden='true'>
-  <canvas data-site-stardust data-monochrome={monochrome}></canvas>
+  <canvas data-site-stardust data-monochrome={monochrome} data-density={density}></canvas>
 </div>
 
 <script>
   import { startStardust } from './Stardust'
 
   const canvas = document.querySelector<HTMLCanvasElement>('[data-site-stardust]')
-  if (canvas) startStardust(canvas, canvas.dataset.monochrome === 'true')
+  if (canvas) startStardust(canvas, canvas.dataset.monochrome === 'true', Number(canvas.dataset.density) || 1)
 </script>
 
 <style>
