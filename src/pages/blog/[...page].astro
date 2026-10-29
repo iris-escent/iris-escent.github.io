@@ -50,7 +50,7 @@ const paginationProps = {
 }
 ---
 
-<PageLayout {meta}>
+<PageLayout {meta} footerClass='blog-index-footer'>
   <main class='blog-index'>
     <div class='blog-back'><Button title='Back' href='/' variant='back' /></div>
     <section class='blog-posts-column' aria-label='Blog posts timeline'>
@@ -89,14 +89,22 @@ const paginationProps = {
 </PageLayout>
 
 <style>
-  .blog-index {
+  .blog-index,
+  :global(.blog-index-footer) {
     width: min(100%, 65rem);
     margin-inline: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+  .blog-index {
     grid-template-areas: 'back' 'posts' 'tags';
-    gap: 2rem;
+    row-gap: 2rem;
     align-items: start;
+  }
+  :global(.blog-index-footer > footer) {
+    grid-column: 1;
+    min-width: 0;
   }
   .blog-posts-column {
     grid-area: posts;
@@ -173,10 +181,13 @@ const paginationProps = {
     text-align: right;
   }
   @media (min-width: 768px) {
-    .blog-index {
+    .blog-index,
+    :global(.blog-index-footer) {
       grid-template-columns: minmax(0, 1fr) 10rem;
-      grid-template-areas: 'back back' 'posts tags';
       column-gap: 1.75rem;
+    }
+    .blog-index {
+      grid-template-areas: 'back back' 'posts tags';
     }
     .blog-tags {
       position: sticky;
@@ -191,10 +202,16 @@ const paginationProps = {
     }
   }
   @media (min-width: 1024px) {
-    .blog-index {
+    .blog-index,
+    :global(.blog-index-footer) {
       grid-template-columns: 5.5rem minmax(0, 1fr) 10rem;
-      grid-template-areas: 'back posts tags';
       column-gap: 2rem;
+    }
+    .blog-index {
+      grid-template-areas: 'back posts tags';
+    }
+    :global(.blog-index-footer > footer) {
+      grid-column: 2;
     }
   }
 </style>

@@ -22,6 +22,7 @@ interface Props {
   showLoader?: boolean
   compactDesktop?: boolean
   showStardust?: boolean
+  footerClass?: string
 }
 
 const {
@@ -30,6 +31,7 @@ const {
   showLoader = false,
   compactDesktop = false,
   showStardust = true,
+  footerClass,
   ...props
 } = Astro.props
 ---
@@ -59,7 +61,15 @@ const {
       <div class='flex-1 w-full'>
         <slot />
       </div>
-      <SiteFooter />
+      {
+        footerClass ? (
+          <div class={footerClass}>
+            <SiteFooter />
+          </div>
+        ) : (
+          <SiteFooter />
+        )
+      }
     </div>
 
     {/* Set highlight color */}
