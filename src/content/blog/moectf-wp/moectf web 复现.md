@@ -1,5 +1,5 @@
 ---
-title: "moectf web 复现"
+title: "2025moectf web wp"
 publishDate: "2026-03-09"  
 tags: ["ctf"] 
 draft: false 
