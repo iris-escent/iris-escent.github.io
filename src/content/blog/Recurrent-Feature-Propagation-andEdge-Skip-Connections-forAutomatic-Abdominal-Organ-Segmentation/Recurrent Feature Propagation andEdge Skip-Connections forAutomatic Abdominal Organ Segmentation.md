@@ -1,7 +1,9 @@
 ---
 publishDate: 2026-11-13
 title: Edge Skip-Connections
-tags: []
+tags:
+  - 论文阅读
+  - 医学图像分割
 draft: false
 comment: true
 ---
