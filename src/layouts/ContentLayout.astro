@@ -106,7 +106,7 @@ const {
 
 <style>
   .reading-layout {
-    width: min(100%, 56rem);
+    width: min(100%, 44rem);
     margin-inline: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -114,7 +114,7 @@ const {
     margin-top: 1.5rem;
   }
   .reading-back {
-    width: min(100%, 56rem);
+    width: min(100%, 44rem);
     margin-inline: auto;
   }
   .reading-layout > .reading-panel {
@@ -127,12 +127,13 @@ const {
     margin-top: 0;
   }
   .reading-sidebar {
-    --toc-width: clamp(10rem, calc((100vw - 56rem) / 2 - 2rem), 15rem);
+    --toc-gap: 3rem;
+    --toc-width: clamp(10rem, calc((100vw - 44rem) / 2 - var(--toc-gap) - 1rem), 15rem);
     grid-column: 1;
     grid-row: 1;
     align-self: start;
     width: var(--toc-width);
-    margin-left: calc(-1 * var(--toc-width) - 1rem);
+    margin-left: calc(-1 * var(--toc-width) - var(--toc-gap));
     position: sticky;
     z-index: 2;
     top: 5.5rem;
