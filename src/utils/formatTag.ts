@@ -10,9 +10,9 @@ function removeEmoji(str: string): string {
   return str.replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]|[\u{1F900}-\u{1F9FF}]|[\u{1F1E0}-\u{1F1FF}]/gu, '');
 }
 
-// 清理标签：删除 emoji、删除 # 前缀、转小写、去除首尾空格
+// 清理标签：删除 emoji、删除 # 前缀、去除首尾空格，保留大小写
 function cleanTag(tag: string): string {
-  return removeEmoji(tag).replace(/^#+/, '').toLowerCase().trim();
+  return removeEmoji(tag).replace(/^#+/, '').trim();
 }
 
 // 判断是否为应过滤的标签

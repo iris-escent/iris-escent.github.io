@@ -233,7 +233,7 @@ PNG、JPEG、WebP、GIF、AVIF；动态 GIF 原样复制。SVG 先报不支持�
 | publishDate | 已发布值优先保留；新文章从源数据读取或使用首次创建时间   |
 | updatedDate | 仅最终发布内容确有变化时写入，不随打开/保存界面不断变化  |
 | description | 可选，最长 160；不自动生成 AI 摘要                       |
-| tags        | 可空；按现有站点 lowercase + 去重规则处理                |
+| tags        | 可空；保留大小写，仅对完全相同的标签去重                |
 | language    | 可选，保留已有值                                         |
 | comment     | 默认 true，保留作者设置                                  |
 | heroImage   | 可选，保持现有对象结构与宽高语义                         |

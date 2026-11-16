@@ -1,11 +1,8 @@
 import { glob } from 'astro/loaders'
 import { defineCollection, z } from 'astro:content'
 
-function removeDupsAndLowerCase(array: string[]) {
-  if (!array.length) return array
-  const lowercaseItems = array.map((str) => str.toLowerCase())
-  const distinctItems = new Set(lowercaseItems)
-  return Array.from(distinctItems)
+function removeDuplicateTags(tags: string[]) {
+  return Array.from(new Set(tags))
 }
 
 const writingSchema = ({ image }: { image: () => z.ZodTypeAny }) =>
@@ -27,7 +24,7 @@ const writingSchema = ({ image }: { image: () => z.ZodTypeAny }) =>
         color: z.string().optional()
       })
       .optional(),
-    tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
+    tags: z.array(z.string()).default([]).transform(removeDuplicateTags),
     language: z.string().optional(),
     draft: z.boolean().default(false),
     // Special fields
@@ -58,7 +55,7 @@ const docs = defineCollection({
       description: z.string().max(160),
       publishDate: z.coerce.date().optional(),
       updatedDate: z.coerce.date().optional(),
-      tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
+      tags: z.array(z.string()).default([]).transform(removeDuplicateTags),
       draft: z.boolean().default(false),
       // Special fields
       order: z.number().default(999)

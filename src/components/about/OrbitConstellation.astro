@@ -31,7 +31,7 @@ const sparkles = [
 
 const stars = [
   { id: 'friends', color: '#8ed8ff', angle: 4, href: undefined },
-  { id: 'spirits', color: '#efbf78', angle: 0.1, href: '/spirits' },
+  { id: 'spirits', color: '#efbf78', angle: 0.1, href: undefined },
   { id: 'memory', color: '#8ac4a2', angle: 1.65, href: '/life' }
 ].map((star) => ({ ...star, ...orbitPoint(star.angle) }))
 const slots = [
@@ -89,7 +89,7 @@ const connections = branches.map((branch) => ({
 <div class='orbit-content'>
   {
     stars.map((star) => {
-      const Tag = star.id === 'friends' ? 'button' : 'a'
+      const Tag = star.id === 'friends' ? 'button' : star.href ? 'a' : 'span'
       return (
         <Tag
           class={'orbit-star star-' + star.id}
@@ -279,6 +279,7 @@ const connections = branches.map((branch) => ({
   }
   .star-spirits {
     --twinkle-delay: -1.6s;
+    cursor: default;
   }
   .star-memory {
     --twinkle-delay: -3.2s;

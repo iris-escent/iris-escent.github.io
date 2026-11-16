@@ -38,8 +38,12 @@
     height: 1rem;
   }
 
-  [data-desktop-density='compact'] .home {
+  [data-desktop-density='compact'] .home,
+  [data-desktop-density='compact'] .home-footer {
     max-width: 44rem;
+  }
+
+  [data-desktop-density='compact'] .home {
     padding-block: 1.2rem 2.4rem;
   }
 
@@ -151,7 +155,8 @@
     height: 1rem;
   }
 
-  html[data-site-theme='night'] #main-container > footer {
+  html[data-site-theme='night'] #main-container > footer,
+  html[data-site-theme='night'] .home-footer > footer {
     max-width: 52rem;
     margin-top: 4rem;
     margin-bottom: 1rem;

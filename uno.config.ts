@@ -102,7 +102,8 @@ const typographyConfig: TypographyOptions = {
       opacity: '0.1'
     },
     // Table
-    table: { display: 'block', 'font-size': '.875em' },
+    table: { display: 'block', 'font-size': '.875em', 'margin-top': '0.3em',
+    'margin-bottom': '0.75em'},
     'table tr': { 'border-bottom-width': '1px' },
     'tbody tr:last-child': { 'border-bottom-width': '0' },
     'thead th': { 'font-weight': '500', color: fg },

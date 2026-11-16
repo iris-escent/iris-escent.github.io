@@ -18,7 +18,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
 ---
 
-<PageLayout meta={{ title: 'Home' }} showLoader compactDesktop>
+<PageLayout meta={{ title: 'Home' }} showLoader compactDesktop footerClass='home-footer'>
   <main class='home'>
     <section class='home-hero animate' id='content-header' aria-label='About Iridescent'>
       <div class='home-identity'>
@@ -59,9 +59,12 @@ if (!images[imagePath]) throw new Error(`Avatar not found: ${imagePath}`)
 </PageLayout>
 
 <style>
-  .home {
+  .home,
+  :global(.home-footer) {
     width: min(100%, 55rem);
     margin-inline: auto;
+  }
+  .home {
     padding: 1.5rem 0 3rem;
   }
   .home-hero {

@@ -14,23 +14,21 @@ export const prerender = true
 export const getStaticPaths = (async ({ paginate }) => {
   const collections = sortMDByDate(await getBlogCollection())
   const uniqueTags = getUniqueTagsWithCount(collections).map(([tag]) => tag)
-  const collectionsCount = collections.length
   return paginate(collections, {
     pageSize: config.content.blogPageSize,
-    props: { uniqueTags, collectionsCount }
+    props: { uniqueTags }
   })
 }) satisfies GetStaticPaths
 
 interface Props {
   page: Page<CollectionEntry<'blog'>>
   uniqueTags: string[]
-  collectionsCount: number
 }
 
-const { page, uniqueTags, collectionsCount } = Astro.props
+const { page, uniqueTags } = Astro.props
 
 const meta = {
-  description: 'Some posts or archives of my blog',
+  description: 'Posts from my blog',
   title: 'Blog'
 }
 
@@ -51,18 +49,9 @@ const paginationProps = {
 ---
 
 <PageLayout {meta} footerClass='blog-index-footer'>
-  <main class='blog-index'>
+  <main class='blog-index' aria-label='Blog'>
     <div class='blog-back'><Button title='Back' href='/' variant='back' /></div>
     <section class='blog-posts-column' aria-label='Blog posts timeline'>
-      <header id='content-header' class='blog-heading animate'>
-        <div class='blog-title-row'>
-          <h1>Blog</h1>
-        </div>
-        <div class='blog-summary'>
-          <p>{collectionsCount} 篇文章 <span>· Page {page.currentPage}</span></p>
-          <a href='/archives' data-astro-prefetch>按年份归档 ↗</a>
-        </div>
-      </header>
       <div class='animate' id='content'>
         {page.data.length === 0 ? (
           <p>No posts yet.</p>
@@ -116,39 +105,6 @@ const paginationProps = {
     align-self: start;
     padding-top: 0.3rem;
     white-space: nowrap;
-  }
-  .blog-heading {
-    margin-bottom: 1.25rem;
-  }
-  .blog-title-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  .blog-title-row h1 {
-    margin: 0;
-    font-size: 2rem;
-    font-weight: 400;
-    line-height: 1.4;
-  }
-  .blog-summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    margin-top: 0.8rem;
-    color: #a1a1a1;
-    font-size: 0.8rem;
-    line-height: 1.8;
-  }
-  .blog-summary p {
-    margin: 0;
-  }
-  .blog-summary span {
-    color: #777;
-    font-size: 0.75rem;
   }
   .blog-tags {
     grid-area: tags;
