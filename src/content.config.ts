@@ -1,5 +1,5 @@
-import { glob } from 'astro/loaders'
 import { defineCollection, z } from 'astro:content'
+import { glob } from 'astro/loaders'
 
 function removeDuplicateTags(tags: string[]) {
   return Array.from(new Set(tags))
@@ -24,6 +24,7 @@ const writingSchema = ({ image }: { image: () => z.ZodTypeAny }) =>
         color: z.string().optional()
       })
       .optional(),
+    category: z.string().trim().min(1).optional(),
     tags: z.array(z.string()).default([]).transform(removeDuplicateTags),
     language: z.string().optional(),
     draft: z.boolean().default(false),

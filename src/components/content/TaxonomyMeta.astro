@@ -1,0 +1,80 @@
+---
+import { categoryHref, getCategory, tagHref, tagLabel } from '@/utils/taxonomy'
+
+interface Props {
+  post: { collection: string; data: { category?: string; tags: string[] } }
+}
+const { post } = Astro.props
+const category = getCategory(post)
+---
+
+<nav class='taxonomy-meta' aria-label='文章分类与标签'>
+  <a class='category-link' href={categoryHref(category)}>
+    <svg aria-hidden='true' width='14' height='16' viewBox='0 0 16 20' fill='currentColor'
+      ><path d='M3 1h10a1 1 0 0 1 1 1v16l-6-4-6 4V2a1 1 0 0 1 1-1Z'></path></svg
+    >
+    {category}
+  </a>
+  {
+    post.data.tags.length > 0 && (
+      <>
+        <span class='divider' aria-hidden='true' />
+        <svg
+          class='tag-icon'
+          aria-hidden='true'
+          width='15'
+          height='15'
+          viewBox='0 0 24 24'
+          fill='none'
+          stroke='currentColor'
+          stroke-width='1.5'
+        >
+          <>
+            <path d='M3 3h8l10 10-8 8L3 11Z' />
+            <circle cx='7.5' cy='7.5' r='1' />
+          </>
+        </svg>
+        {post.data.tags.map((tag) => (
+          <a href={tagHref(tag)}>#{tagLabel(tag)}</a>
+        ))}
+      </>
+    )
+  }
+</nav>
+
+<style>
+  .taxonomy-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+    color: #acadb5;
+    font-size: 0.875rem;
+    line-height: 1.8;
+  }
+  .category-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #dadce5;
+  }
+  .divider {
+    width: 1px;
+    height: 0.9rem;
+    background: #ffffff30;
+  }
+  .tag-icon {
+    flex-shrink: 0;
+  }
+  a {
+    overflow-wrap: anywhere;
+  }
+  a:hover {
+    color: #d6c9f5;
+  }
+  a:focus-visible {
+    outline: 2px solid #c5b3e8;
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
+</style>

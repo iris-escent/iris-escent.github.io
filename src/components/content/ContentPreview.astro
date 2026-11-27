@@ -1,8 +1,9 @@
 ---
 import { render, type CollectionEntry } from 'astro:content'
 
-import { Button, FormattedDate, Icon } from 'astro-pure/user'
+import { FormattedDate, Icon } from 'astro-pure/user'
 import { cn } from 'astro-pure/utils'
+import TaxonomyMeta from '@/components/content/TaxonomyMeta.astro'
 
 type WritingEntry = CollectionEntry<'blog'> | CollectionEntry<'notes'>
 
@@ -101,25 +102,24 @@ const typeLabel = collection === 'blog' ? 'Blog' : 'Life'
                 </span>
               )}
             </div>
-            {data.tags.length > 0 && (
-              <object title='Tags' aria-label='Tags' aria-labelledby='Tags'>
-                <ul class='mt-1 flex gap-2'>
-                  {data.tags.map((tag: string) => (
-                    <li>
-                      <Button as='a' title={tag} href={`/tags/${tag}`} variant='pill' />
-                    </li>
-                  ))}
-                </ul>
-              </object>
-            )}
           </>
         )
       }
     </div>
   </a>
+  {
+    detailed && (
+      <div class='entry-taxonomy'>
+        <TaxonomyMeta {post} />
+      </div>
+    )
+  }
 </li>
 
 <style>
+  .entry-taxonomy {
+    padding: 0.75rem 1.25rem 1.25rem;
+  }
   .entry-card {
     overflow: hidden;
   }

@@ -1,50 +1,153 @@
 ---
-import { getBlogCollection, getUniqueTagsWithCount } from 'astro-pure/server'
-import { Button } from 'astro-pure/user'
-import { cn } from 'astro-pure/utils'
+import { getBlogCollection } from 'astro-pure/server'
 import PageLayout from '@/layouts/BaseLayout.astro'
+import { categoryId, groupByCategory, tagHref, tagLabel } from '@/utils/taxonomy'
 
-const allPosts = await getBlogCollection()
-const allNotes = await getBlogCollection('notes')
-const allTags = getUniqueTagsWithCount([...allPosts, ...allNotes])
-
-const meta = {
-  description: "A list of all the topics I've written about in my posts",
-  title: 'All Tags'
-}
+const entries = [...(await getBlogCollection()), ...(await getBlogCollection('notes'))]
+const groups = groupByCategory(entries)
+const meta = { title: 'Tags', description: 'Tags' }
 ---
 
 <PageLayout {meta}>
-  <Button title='Back' href='/blog' variant='back' />
-  <main class='mt-6 lg:mt-10'>
-    <div id='content-header' class='animate'>
-      <h1 class='mb-6 text-3xl font-medium'>Tags</h1>
-    </div>
-
-    <div id='content' class='animate'>
-      {
-        allTags.length > 0 ? (
-          <ul class='flex flex-wrap gap-4'>
-            {allTags.map(([tag, val]) => (
+  <main class='tags-page'>
+    <h1 class='sr-only'>Tags</h1>
+    {
+      groups.map((group) => (
+        <section
+          class='tag-group'
+          id={categoryId(group.name)}
+          aria-label={group.name}
+          style={
+            group.name === '网络安全'
+              ? '--tile-accent: 153, 176, 190'
+              : '--tile-accent: 181, 157, 212'
+          }
+        >
+          <h2>
+            <span class='category-mark' aria-hidden='true'>
+              {Array.from({ length: 9 }, (_, index) => (
+                <i style={`opacity: ${[0.3, 0.75, 0.4, 0.6, 1, 0.25, 0.2, 0.5, 0.8][index]}`} />
+              ))}
+            </span>
+            <span>{group.name}</span>
+          </h2>
+          <ul class='tag-list' aria-label={`${group.name}的二级标签`}>
+            {group.tags.map((tag) => (
               <li>
-                <Button
-                  href={`/tags/${tag}`}
-                  variant='pill'
-                  class={cn(
-                    'items-start gap-x-1',
-                    val > 2 ? 'rounded-xl px-3 py-1 text-xl' : val > 1 && 'text-lg'
-                  )}
-                >
-                  {tag}
-                  <span class={val > 2 ? 'text-base' : 'text-xs'}>{val}</span>
-                </Button>
+                <a class='tag-link' href={tagHref(tag.name)}>
+                  <span class='tag-name'>#{tagLabel(tag.name)}</span>
+                </a>
               </li>
             ))}
           </ul>
-        ) : (
-          <p>Any tag yet.</p>
-        )
-      }
-    </div>
+        </section>
+      ))
+    }
   </main>
 </PageLayout>
+
+<style>
+  .tags-page {
+    width: min(100%, 60rem);
+    margin: clamp(3rem, 7vw, 6rem) auto 4rem;
+  }
+  .tag-group {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    align-items: start;
+    gap: 2rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid #ffffff0d;
+    scroll-margin-top: 8rem;
+  }
+  .tag-group:first-of-type {
+    padding-top: 0;
+  }
+  .tag-group:last-child {
+    border-bottom: 0;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-height: 2.75rem;
+    margin: 0;
+    color: #dad6e2;
+    font-size: 1.3rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+  }
+  .category-mark {
+    display: grid;
+    flex-shrink: 0;
+    grid-template-columns: repeat(3, 0.3rem);
+    gap: 3px;
+  }
+  .category-mark i {
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 1px;
+    background: rgb(var(--tile-accent));
+  }
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 2rem;
+    min-width: 0;
+  }
+  .tag-list li {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .tag-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: #bdb7c8;
+    transition: color 180ms ease;
+  }
+  .tag-name {
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .tag-link:hover {
+    color: rgb(var(--tile-accent));
+  }
+  .tag-link:focus-visible {
+    outline: 2px solid rgb(var(--tile-accent));
+    outline-offset: 4px;
+  }
+  .tag-group:target h2 {
+    color: rgb(var(--tile-accent));
+  }
+  @media (max-width: 900px) {
+    .tag-group {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+  }
+  @media (max-width: 639px) {
+    .tags-page {
+      margin-top: 2.5rem;
+    }
+    .tag-group {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+      padding-block: 1.75rem;
+    }
+    h2 {
+      min-height: auto;
+      font-size: 1.15rem;
+    }
+    .tag-list {
+      gap: 0.35rem 1.3rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tag-link {
+      transition: none;
+    }
+  }
+</style>

@@ -7,6 +7,7 @@ import { getBlogCollection, getUniqueTags, sortMDByDate } from 'astro-pure/serve
 import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import ContentPreview from '@/components/content/ContentPreview.astro'
+import { categoryHref, getCategory, tagLabel } from '@/utils/taxonomy'
 import config from '@/site-config'
 
 export const prerender = true
@@ -32,10 +33,12 @@ interface Props {
 
 const { page } = Astro.props
 const { tag } = Astro.params
+const label = tagLabel(String(tag ?? ''))
+const categories = [...new Set(page.data.map(getCategory))]
 
 const meta = {
   description: `View all posts with the tag - ${tag}`,
-  title: `Tag: ${tag}`
+  title: `Tag: ${label}`
 }
 
 const paginationProps = {
@@ -55,20 +58,55 @@ const paginationProps = {
 ---
 
 <PageLayout {meta}>
-  <Button title='Back' href='/blog' variant='back' />
-  <main class='mt-6 lg:mt-10'>
+  <main class='tag-archive'>
+    <Button title='All tags' href='/tags' variant='back' />
     <div id='content-header' class='animate'>
-      <h1 class='mb-6 flex items-end gap-x-2 text-3xl font-medium'>
-        Tags:
-        <span class='text-2xl'>#{tag}</span>
-      </h1>
+      <nav class='tag-breadcrumb' aria-label='标签所属分类'>
+        {categories.map((category) => <a href={categoryHref(category)}>{category}</a>)}
+        <span aria-hidden='true'>/</span><span>标签</span>
+      </nav>
+      <h1><span class='hash'>#</span>{label}</h1>
     </div>
 
     <section id='content' class='animate' aria-label='Tagged entry list'>
       <ul class='flex flex-col gap-y-3 text-start'>
-        {page.data.map((post) => <ContentPreview {post} detailed />)}
+        {page.data.map((post) => <ContentPreview {post} simple />)}
       </ul>
       <Paginator {...paginationProps} />
     </section>
   </main>
 </PageLayout>
+
+<style>
+  .tag-archive {
+    max-width: 48rem;
+    margin: 2.5rem auto;
+  }
+  .tag-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 2.5rem;
+    color: #a9a0b8;
+    font-size: 0.875rem;
+  }
+  h1 {
+    margin-top: 0.8rem;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+  .hash {
+    margin-right: 0.35rem;
+    color: #ad97cb;
+  }
+  #content-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid #ffffff16;
+  }
+  .tag-breadcrumb a:focus-visible {
+    outline: 2px solid #c5b3e8;
+    outline-offset: 4px;
+  }
+</style>
