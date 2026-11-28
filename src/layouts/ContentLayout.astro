@@ -22,7 +22,7 @@ const {
 } = Astro.props
 ---
 
-<PageLayout {meta} {highlightColor} showStardust={false} {...props}>
+<PageLayout {meta} {highlightColor} showStardust={false} footerClass='reading-footer' {...props}>
   <div class='reading-back'><Button title='Back' href={back} variant='back' /></div>
   <main class:list={['reading-layout', { 'has-sidebar': showSidebar }]}>
     {
@@ -105,17 +105,17 @@ const {
 </script>
 
 <style>
-  .reading-layout {
+  .reading-layout,
+  .reading-back,
+  :global(.reading-footer) {
     width: min(100%, 44rem);
     margin-inline: auto;
+  }
+  .reading-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
     margin-top: 1.5rem;
-  }
-  .reading-back {
-    width: min(100%, 44rem);
-    margin-inline: auto;
   }
   .reading-layout > .reading-panel {
     grid-column: 1;
