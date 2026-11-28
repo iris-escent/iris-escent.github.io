@@ -140,8 +140,12 @@ const {
     max-height: calc(100dvh - 8rem);
     min-width: 0;
     overflow-y: auto;
+    scrollbar-width: none;
     padding: 1rem 0;
     font-size: 0.9rem;
+  }
+  .reading-sidebar::-webkit-scrollbar {
+    display: none;
   }
   .reading-sidebar-close {
     display: none;
