@@ -1,5 +1,5 @@
 ---
-import { categoryHref, getCategory, tagHref, tagLabel } from '@/utils/taxonomy'
+import { getCategory, tagLabel } from '@/utils/taxonomy'
 
 interface Props {
   post: { collection: string; data: { category?: string; tags: string[] } }
@@ -8,13 +8,13 @@ const { post } = Astro.props
 const category = getCategory(post)
 ---
 
-<nav class='taxonomy-meta' aria-label='文章分类与标签'>
-  <a class='category-link' href={categoryHref(category)}>
+<div class='taxonomy-meta' role='group' aria-label='文章分类与标签'>
+  <span class='category-label'>
     <svg aria-hidden='true' width='14' height='16' viewBox='0 0 16 20' fill='currentColor'
       ><path d='M3 1h10a1 1 0 0 1 1 1v16l-6-4-6 4V2a1 1 0 0 1 1-1Z'></path></svg
     >
     {category}
-  </a>
+  </span>
   {
     post.data.tags.length > 0 && (
       <>
@@ -35,12 +35,12 @@ const category = getCategory(post)
           </>
         </svg>
         {post.data.tags.map((tag) => (
-          <a href={tagHref(tag)}>#{tagLabel(tag)}</a>
+          <span class='tag-label'>#{tagLabel(tag)}</span>
         ))}
       </>
     )
   }
-</nav>
+</div>
 
 <style>
   .taxonomy-meta {
@@ -52,7 +52,7 @@ const category = getCategory(post)
     font-size: 0.875rem;
     line-height: 1.8;
   }
-  .category-link {
+  .category-label {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -66,15 +66,8 @@ const category = getCategory(post)
   .tag-icon {
     flex-shrink: 0;
   }
-  a {
+  .category-label,
+  .tag-label {
     overflow-wrap: anywhere;
-  }
-  a:hover {
-    color: #d6c9f5;
-  }
-  a:focus-visible {
-    outline: 2px solid #c5b3e8;
-    outline-offset: 4px;
-    border-radius: 3px;
   }
 </style>

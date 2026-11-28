@@ -28,44 +28,6 @@ export function getCategory(entry: CategorizedEntry): string {
   )
 }
 
-export function categoryId(category: string): string {
-  return `category-${category}`
-}
-
-export function categoryHref(category: string): string {
-  return `/tags#${encodeURIComponent(categoryId(category))}`
-}
-
 export function tagLabel(tag: string): string {
   return tag === 'Deep Learing' ? 'Deep Learning' : tag
-}
-
-export function tagHref(tag: string): string {
-  return `/tags/${encodeURIComponent(tag)}`
-}
-
-export function groupByCategory<T extends CategorizedEntry>(entries: T[]) {
-  const groups = new Map<string, T[]>()
-  for (const entry of entries) {
-    const category = getCategory(entry)
-    const group = groups.get(category) ?? []
-    group.push(entry)
-    groups.set(category, group)
-  }
-  return Array.from(groups, ([name, posts]) => ({
-    name,
-    posts,
-    tags: Array.from(new Set(posts.flatMap((post) => post.data.tags)))
-      .filter(
-        (tag) =>
-          !(
-            name === '深度学习' &&
-            ['deep learning', 'deep learing', '深度学习'].includes(tag.trim().toLowerCase())
-          )
-      )
-      .map((tag) => ({
-        name: tag,
-        count: posts.filter((post) => post.data.tags.includes(tag)).length
-      }))
-  })).sort((a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name, 'zh-CN'))
 }

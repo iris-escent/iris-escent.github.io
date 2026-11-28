@@ -3,7 +3,7 @@ import type { GetStaticPaths, Page } from 'astro'
 import type { CollectionEntry } from 'astro:content'
 
 import { Paginator } from 'astro-pure/components/pages'
-import { getBlogCollection, getUniqueTagsWithCount, sortMDByDate } from 'astro-pure/server'
+import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
 import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import PostTimeline from '@/components/content/PostTimeline.astro'
@@ -13,19 +13,16 @@ export const prerender = true
 
 export const getStaticPaths = (async ({ paginate }) => {
   const collections = sortMDByDate(await getBlogCollection())
-  const uniqueTags = getUniqueTagsWithCount(collections).map(([tag]) => tag)
   return paginate(collections, {
-    pageSize: config.content.blogPageSize,
-    props: { uniqueTags }
+    pageSize: config.content.blogPageSize
   })
 }) satisfies GetStaticPaths
 
 interface Props {
   page: Page<CollectionEntry<'blog'>>
-  uniqueTags: string[]
 }
 
-const { page, uniqueTags } = Astro.props
+const { page } = Astro.props
 
 const meta = {
   description: 'Posts from my blog',
@@ -63,17 +60,6 @@ const paginationProps = {
         )}
       </div>
     </section>
-    {uniqueTags.length > 0 && (
-      <aside class='blog-tags animate' id='sidebar'>
-        <h2>Tags</h2>
-        <nav class='blog-tag-list' aria-label='Blog tags'>
-          {uniqueTags.slice(0, 50).map((tag) => (
-            <Button title={tag} href={`/tags/${tag}`} variant='pill' />
-          ))}
-        </nav>
-        <a class='all-tags' href='/tags' data-astro-prefetch>All tags ↗</a>
-      </aside>
-    )}
   </main>
 </PageLayout>
 
@@ -87,7 +73,7 @@ const paginationProps = {
     column-gap: 2rem;
   }
   .blog-index {
-    grid-template-areas: 'back' 'posts' 'tags';
+    grid-template-areas: 'back' 'posts';
     row-gap: 2rem;
     align-items: start;
   }
@@ -106,65 +92,14 @@ const paginationProps = {
     padding-top: 0.3rem;
     white-space: nowrap;
   }
-  .blog-tags {
-    grid-area: tags;
-    min-width: 0;
-    color: #a1a1a1;
-  }
-  .blog-tags h2 {
-    margin: 0 0 1rem;
-    font-size: 1.2rem;
-    font-weight: 400;
-    line-height: 1.4;
-    color: #e6e7eb;
-  }
-  .blog-tag-list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.8rem;
-  }
-  .blog-tag-list :global(a) {
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-  .all-tags {
-    display: block;
-    margin-top: 1rem;
-    font-size: 0.85rem;
-    text-align: right;
-  }
-  @media (min-width: 768px) {
-    .blog-index,
-    :global(.blog-index-footer) {
-      grid-template-columns: minmax(0, 1fr) 10rem;
-      column-gap: 1.75rem;
-    }
-    .blog-index {
-      grid-template-areas: 'back back' 'posts tags';
-    }
-    .blog-tags {
-      position: sticky;
-      top: 5.5rem;
-      padding-top: 0.4rem;
-    }
-    .blog-tag-list {
-      max-height: calc(100dvh - 13rem);
-      overflow-y: auto;
-      padding-right: 0.25rem;
-      scrollbar-width: thin;
-    }
-  }
   @media (min-width: 1024px) {
     .blog-index,
     :global(.blog-index-footer) {
-      grid-template-columns: 5.5rem minmax(0, 1fr) 10rem;
+      grid-template-columns: 5.5rem minmax(0, 1fr);
       column-gap: 2rem;
     }
     .blog-index {
-      grid-template-areas: 'back posts tags';
+      grid-template-areas: 'back posts';
     }
     :global(.blog-index-footer > footer) {
       grid-column: 2;

@@ -218,7 +218,7 @@ const postDate = data.updated ?? data.publishDate
       <ul class='tag-list mt-1 flex flex-wrap gap-2'>
         {processTags(data.tags).map((tag: string) => (
         <li>
-          <Button title={tag} href={`/tags/${formatTag(tag)}`} style='pill'>{formatTag(tag)}</Button>
+          <Button as='span' title={tag} variant='pill'>{formatTag(tag)}</Button>
         </li>
       ))}
       </ul>
